@@ -13,8 +13,8 @@
 | เรตอายุ (Age Rating) | 4+ (ตอบ "None" ทุกข้อ) |
 | ราคา | ฟรี |
 | Bundle ID | `com.justpray.app` (วิดเจ็ต `com.justpray.app.widget`, App Group `group.com.justpray.app`) ← ขึ้น App Store แล้วจะเปลี่ยนไม่ได้ |
-| Privacy Policy URL | ลิงก์ไปยัง `privacy-policy.html` ที่เปิดให้คนทั่วไปเข้าได้ |
-| Support URL | ใช้ลิงก์เดียวกันได้ หรือหน้าติดต่ออื่น |
+| Privacy Policy URL | `https://samurun.github.io/just-pray/privacy.html` (ไฟล์อยู่ที่ `docs/privacy.html`) |
+| Support URL | `https://samurun.github.io/just-pray/#support` |
 
 ---
 
@@ -185,7 +185,7 @@ The Qibla compass needs a physical device (the Simulator has no magnetometer). T
 - [ ] สมัคร Apple Developer Program และได้รับอนุมัติแล้ว
 - [ ] เลือก Team ใหม่ (ที่เป็นแบบเสียเงิน) ใน Xcode → Signing & Capabilities ทั้งเป้าหมาย JustPray และ JustPrayWidget
 - [ ] ถ้า `com.justpray.app` ถูกคนอื่นจองไปแล้ว (Xcode จะแจ้งตอน Signing) ให้เปลี่ยนเป็นชื่ออื่น พร้อมแก้ App Group ใน `SharedStore.swift` และไฟล์ `.entitlements` ทั้งสองไฟล์ให้ตรงกัน
-- [ ] อัปโหลด `privacy-policy.html` ไปไว้บนเว็บที่ใครก็เปิดได้ แล้วใส่อีเมลติดต่อในไฟล์
+- [ ] เปิด GitHub Pages ให้ใช้งานได้ แล้วลองเปิดลิงก์ Privacy Policy และ Support ดูว่าเข้าได้
 - [ ] สร้างแอปใน App Store Connect แล้วใส่ข้อมูลจากไฟล์นี้
 - [ ] Xcode: เลือกปลายทาง "Any iOS Device" → Product → Archive → Distribute App → App Store Connect
 - [ ] ลองผ่าน TestFlight ก่อน แล้วค่อยกด Submit for Review
