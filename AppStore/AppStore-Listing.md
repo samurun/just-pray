@@ -170,7 +170,7 @@ The Qibla compass needs a physical device (the Simulator has no magnetometer). T
 
 ## ภาพหน้าจอ (Screenshots)
 
-อยู่ในโฟลเดอร์ `Screenshots/` ขนาด 1320 × 2868 (iPhone 6.9") ซึ่ง App Store Connect บังคับใช้ ขนาดอื่นจะถูกย่อจากชุดนี้ให้อัตโนมัติ
+มี 2 ชุด: `Screenshots/th/` สำหรับหน้าภาษาไทย และ `Screenshots/en/` สำหรับหน้าภาษาอังกฤษ ทุกรูปขนาด 1320 × 2868 (iPhone 6.9") ซึ่ง App Store Connect บังคับใช้ ขนาดอื่นจะถูกย่อจากชุดนี้ให้อัตโนมัติ
 
 1. `1-times.png` — หน้าเวลาละหมาด
 2. `2-qibla.png` — เข็มทิศกิบลัต
