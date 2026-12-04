@@ -20,16 +20,16 @@
 ## โครงสร้างโปรเจกต์
 | โฟลเดอร์ | เนื้อหา |
 |---|---|
-| `PrayerApp/` | ตัวแอป (SwiftUI): หน้าเวลา, กิบลัต, ตั้งค่า, ตำแหน่ง, การแจ้งเตือน |
-| `PrayerWidget/` | วิดเจ็ต (WidgetKit) |
+| `JustPray/` | ตัวแอป (SwiftUI): หน้าเวลา, กิบลัต, ตั้งค่า, ตำแหน่ง, การแจ้งเตือน |
+| `JustPrayWidget/` | วิดเจ็ต (WidgetKit) |
 | `Shared/` | โค้ดที่แอปและวิดเจ็ตใช้ร่วมกัน: สูตรคำนวณ (`PrayerCalc.swift`) และข้อมูลที่แชร์ผ่าน App Group |
 | `AppStore/` | ข้อมูลสำหรับส่ง App Store: listing ไทย/อังกฤษ, นโยบายความเป็นส่วนตัว, ภาพหน้าจอ |
 
 ## Build
 ต้องใช้ Xcode และ iOS 18 ขึ้นไป
 
-1. เปิด `PrayerApp.xcodeproj`
-2. ที่ Signing & Capabilities ของทั้งเป้าหมาย `PrayerApp` และ `PrayerWidget` ให้เลือก Team ของคุณ
+1. เปิด `JustPray.xcodeproj`
+2. ที่ Signing & Capabilities ของทั้งเป้าหมาย `JustPray` และ `JustPrayWidget` ให้เลือก Team ของคุณ
 3. เลือก iPhone แล้วกด ▶︎ Run
 
 > เข็มทิศใช้ได้บน iPhone จริงเท่านั้น เพราะ Simulator ไม่มีเข็มทิศ

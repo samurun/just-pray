@@ -6,7 +6,7 @@ import WidgetKit
 // สีระบบ/AccentColor, โหมดสว่าง/มืด, VoiceOver และ Reduce Motion
 
 @main
-struct PrayerApp: App {
+struct JustPrayApp: App {
     init() { UNUserNotificationCenter.current().delegate = NotificationDelegate.shared }
     var body: some Scene { WindowGroup { ContentView() } }
 }

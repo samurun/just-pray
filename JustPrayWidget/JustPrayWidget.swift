@@ -57,7 +57,7 @@ struct Provider: TimelineProvider {
     }
 }
 
-struct PrayerWidgetView: View {
+struct JustPrayWidgetView: View {
     @Environment(\.widgetFamily) private var family
     let entry: PrayerEntry
 
@@ -116,10 +116,11 @@ struct PrayerWidgetView: View {
 }
 
 @main
-struct PrayerWidget: Widget {
+struct JustPrayWidget: Widget {
     var body: some WidgetConfiguration {
+        // kind คงไว้เป็นค่าเดิม เพื่อไม่ให้วิดเจ็ตที่วางไว้บนหน้าโฮมหายตอนอัปเดต
         StaticConfiguration(kind: "PrayerWidget", provider: Provider()) { entry in
-            PrayerWidgetView(entry: entry)
+            JustPrayWidgetView(entry: entry)
                 .containerBackground(.fill.tertiary, for: .widget)
                 .tint(Color("AccentColor"))
         }
@@ -129,6 +130,6 @@ struct PrayerWidget: Widget {
     }
 }
 
-#Preview(as: .systemSmall) { PrayerWidget() } timeline: {
+#Preview(as: .systemSmall) { JustPrayWidget() } timeline: {
     PrayerEntry(date: .now, day: (0..<6).map { Date.now.addingTimeInterval(Double($0) * 3600) }, nextIndex: 4)
 }

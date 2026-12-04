@@ -183,7 +183,7 @@ The Qibla compass needs a physical device (the Simulator has no magnetometer). T
 ## เช็กลิสต์ก่อนกดส่ง
 
 - [ ] สมัคร Apple Developer Program และได้รับอนุมัติแล้ว
-- [ ] เลือก Team ใหม่ (ที่เป็นแบบเสียเงิน) ใน Xcode → Signing & Capabilities ทั้งเป้าหมาย PrayerApp และ PrayerWidget
+- [ ] เลือก Team ใหม่ (ที่เป็นแบบเสียเงิน) ใน Xcode → Signing & Capabilities ทั้งเป้าหมาย JustPray และ JustPrayWidget
 - [ ] ถ้า `com.justpray.app` ถูกคนอื่นจองไปแล้ว (Xcode จะแจ้งตอน Signing) ให้เปลี่ยนเป็นชื่ออื่น พร้อมแก้ App Group ใน `SharedStore.swift` และไฟล์ `.entitlements` ทั้งสองไฟล์ให้ตรงกัน
 - [ ] อัปโหลด `privacy-policy.html` ไปไว้บนเว็บที่ใครก็เปิดได้ แล้วใส่อีเมลติดต่อในไฟล์
 - [ ] สร้างแอปใน App Store Connect แล้วใส่ข้อมูลจากไฟล์นี้

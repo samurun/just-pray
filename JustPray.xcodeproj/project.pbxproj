@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		A10000000000000000000021 /* PrayerWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001 /* PrayerWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A10000000000000000000021 /* JustPrayWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B10000000000000000000001 /* JustPrayWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -16,7 +16,7 @@
 			containerPortal = A10000000000000000000009 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = B10000000000000000000006;
-			remoteInfo = PrayerWidget;
+			remoteInfo = JustPrayWidget;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -27,7 +27,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
-				A10000000000000000000021 /* PrayerWidget.appex in Embed Foundation Extensions */,
+				A10000000000000000000021 /* JustPrayWidget.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -35,19 +35,19 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		A10000000000000000000001 /* PrayerApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PrayerApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		B10000000000000000000001 /* PrayerWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PrayerWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000001 /* JustPray.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = JustPray.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B10000000000000000000001 /* JustPrayWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = JustPrayWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		A10000000000000000000002 /* PrayerApp */ = {
+		A10000000000000000000002 /* JustPray */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = PrayerApp;
+			path = JustPray;
 			sourceTree = "<group>";
 		};
-		B10000000000000000000002 /* PrayerWidget */ = {
+		B10000000000000000000002 /* JustPrayWidget */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = PrayerWidget;
+			path = JustPrayWidget;
 			sourceTree = "<group>";
 		};
 		C10000000000000000000002 /* Shared */ = {
@@ -78,8 +78,8 @@
 		A10000000000000000000004 = {
 			isa = PBXGroup;
 			children = (
-				A10000000000000000000002 /* PrayerApp */,
-				B10000000000000000000002 /* PrayerWidget */,
+				A10000000000000000000002 /* JustPray */,
+				B10000000000000000000002 /* JustPrayWidget */,
 				C10000000000000000000002 /* Shared */,
 				A10000000000000000000005 /* Products */,
 			);
@@ -88,8 +88,8 @@
 		A10000000000000000000005 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				A10000000000000000000001 /* PrayerApp.app */,
-				B10000000000000000000001 /* PrayerWidget.appex */,
+				A10000000000000000000001 /* JustPray.app */,
+				B10000000000000000000001 /* JustPrayWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -97,9 +97,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		A10000000000000000000006 /* PrayerApp */ = {
+		A10000000000000000000006 /* JustPray */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = A10000000000000000000010 /* Build configuration list for PBXNativeTarget "PrayerApp" */;
+			buildConfigurationList = A10000000000000000000010 /* Build configuration list for PBXNativeTarget "JustPray" */;
 			buildPhases = (
 				A10000000000000000000007 /* Sources */,
 				A10000000000000000000003 /* Frameworks */,
@@ -112,17 +112,17 @@
 				A10000000000000000000023 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				A10000000000000000000002 /* PrayerApp */,
+				A10000000000000000000002 /* JustPray */,
 				C10000000000000000000002 /* Shared */,
 			);
-			name = PrayerApp;
-			productName = PrayerApp;
-			productReference = A10000000000000000000001 /* PrayerApp.app */;
+			name = JustPray;
+			productName = JustPray;
+			productReference = A10000000000000000000001 /* JustPray.app */;
 			productType = "com.apple.product-type.application";
 		};
-		B10000000000000000000006 /* PrayerWidget */ = {
+		B10000000000000000000006 /* JustPrayWidget */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = B10000000000000000000010 /* Build configuration list for PBXNativeTarget "PrayerWidget" */;
+			buildConfigurationList = B10000000000000000000010 /* Build configuration list for PBXNativeTarget "JustPrayWidget" */;
 			buildPhases = (
 				B10000000000000000000007 /* Sources */,
 				B10000000000000000000003 /* Frameworks */,
@@ -133,12 +133,12 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				B10000000000000000000002 /* PrayerWidget */,
+				B10000000000000000000002 /* JustPrayWidget */,
 				C10000000000000000000002 /* Shared */,
 			);
-			name = PrayerWidget;
-			productName = PrayerWidget;
-			productReference = B10000000000000000000001 /* PrayerWidget.appex */;
+			name = JustPrayWidget;
+			productName = JustPrayWidget;
+			productReference = B10000000000000000000001 /* JustPrayWidget.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
@@ -151,7 +151,7 @@
 				LastSwiftUpdateCheck = 1600;
 				LastUpgradeCheck = 1600;
 			};
-			buildConfigurationList = A10000000000000000000013 /* Build configuration list for PBXProject "PrayerApp" */;
+			buildConfigurationList = A10000000000000000000013 /* Build configuration list for PBXProject "JustPray" */;
 			developmentRegion = th;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -166,8 +166,8 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				A10000000000000000000006 /* PrayerApp */,
-				B10000000000000000000006 /* PrayerWidget */,
+				A10000000000000000000006 /* JustPray */,
+				B10000000000000000000006 /* JustPrayWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -209,7 +209,7 @@
 /* Begin PBXTargetDependency section */
 		A10000000000000000000023 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = B10000000000000000000006 /* PrayerWidget */;
+			target = B10000000000000000000006 /* JustPrayWidget */;
 			targetProxy = A10000000000000000000022 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -220,7 +220,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = PrayerApp.entitlements;
+				CODE_SIGN_ENTITLEMENTS = JustPray.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = KSX23HK475;
@@ -247,7 +247,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = PrayerApp.entitlements;
+				CODE_SIGN_ENTITLEMENTS = JustPray.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = KSX23HK475;
@@ -295,12 +295,12 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = PrayerWidget.entitlements;
+				CODE_SIGN_ENTITLEMENTS = JustPrayWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = KSX23HK475;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "PrayerWidget-Info.plist";
+				INFOPLIST_FILE = "JustPrayWidget-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Just Pray";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -320,12 +320,12 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_ENTITLEMENTS = PrayerWidget.entitlements;
+				CODE_SIGN_ENTITLEMENTS = JustPrayWidget.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = KSX23HK475;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "PrayerWidget-Info.plist";
+				INFOPLIST_FILE = "JustPrayWidget-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Just Pray";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -344,7 +344,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		A10000000000000000000010 /* Build configuration list for PBXNativeTarget "PrayerApp" */ = {
+		A10000000000000000000010 /* Build configuration list for PBXNativeTarget "JustPray" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A10000000000000000000011 /* Debug */,
@@ -353,7 +353,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		A10000000000000000000013 /* Build configuration list for PBXProject "PrayerApp" */ = {
+		A10000000000000000000013 /* Build configuration list for PBXProject "JustPray" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A10000000000000000000014 /* Debug */,
@@ -362,7 +362,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		B10000000000000000000010 /* Build configuration list for PBXNativeTarget "PrayerWidget" */ = {
+		B10000000000000000000010 /* Build configuration list for PBXNativeTarget "JustPrayWidget" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				B10000000000000000000011 /* Debug */,
