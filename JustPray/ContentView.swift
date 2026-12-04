@@ -155,6 +155,7 @@ struct TimesView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .readableWidth()
     }
 
     private func countdown(to t: Date, now: Date) -> String {
@@ -176,6 +177,7 @@ struct TimesView: View {
 struct QiblaView: View {
     @ObservedObject var loc: LocationManager
     @ScaledMetric(relativeTo: .largeTitle) private var headingSize: CGFloat = 44
+    @State private var size: CGSize = .zero
 
     var body: some View {
         Group {
@@ -187,19 +189,23 @@ struct QiblaView: View {
                 let turn = Int(abs(diff))
                 let instruction = aligned ? String(localized: "หันตรงกิบลัตแล้ว")
                     : (diff > 0 ? String(localized: "หมุนไปทางขวา \(turn)°") : String(localized: "หมุนไปทางซ้าย \(turn)°"))
+                // จอกว้างและเตี้ย (iPhone Duo กางออก) วางหน้าปัดกับข้อมูลเคียงกัน ไม่งั้นหน้าปัดดันข้อมูลตกขอบจอ
+                let wide = size.width > size.height && size.width >= 600
+                let layout = wide ? AnyLayout(HStackLayout(spacing: 48)) : AnyLayout(VStackLayout(spacing: 28))
                 ScrollView {
-                VStack(spacing: 28) {
+                layout {
                     CompassDial(heading: loc.heading, qibla: qibla, aligned: aligned)
+                        .aspectRatio(1, contentMode: .fit) // ให้เป็นสี่เหลี่ยมจัตุรัสก่อน แล้วค่อยจำกัดความกว้าง
                         .frame(maxWidth: 310)
-                        .aspectRatio(1, contentMode: .fit)
                         .dynamicTypeSize(...DynamicTypeSize.large) // หน้าปัดมีพื้นที่จำกัด จำกัดขนาดอักษรเหมือนแอปเข็มทิศ
                         .padding(.horizontal, 32)
-                        .padding(.top, 24)
+                        .padding(.top, wide ? 0 : 24)
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel("เข็มทิศกิบลัต")
                         .accessibilityValue(instruction)
                         .accessibilityAddTraits(.updatesFrequently)
 
+                    VStack(spacing: 28) {
                     VStack(spacing: 4) {
                         Text("\(Int(loc.heading.rounded()) % 360)° \(direction(loc.heading))")
                             .font(.system(size: headingSize, weight: .light))
@@ -226,9 +232,13 @@ struct QiblaView: View {
                             .foregroundStyle(.orange)
                             .padding(.horizontal)
                     }
+                    }
+                    .frame(maxWidth: wide ? 380 : .infinity)
                 }
-                .padding(.bottom, 24)
+                .padding(.bottom, wide ? 0 : 24)
+                .frame(maxWidth: .infinity, minHeight: wide ? size.height : 0)
                 }
+                .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
                 .sensoryFeedback(.success, trigger: aligned) { _, new in new }
             } else {
                 ContentUnavailableView("กำลังหาตำแหน่ง", systemImage: "location.circle")
@@ -390,6 +400,7 @@ struct SettingsView: View {
                 Text("เวลาที่แสดงเป็นการคำนวณทางดาราศาสตร์ อาจต่างจากประกาศของมัสยิดหรือหน่วยงานในพื้นที่ได้ 1–3 นาที กรุณายึดตามประกาศในพื้นที่เป็นหลัก ทิศกิบลัตขึ้นกับความแม่นยำของเข็มทิศในเครื่อง ควรอยู่ห่างโลหะและแม่เหล็ก")
             }
         }
+        .readableWidth()
         .navigationTitle("ตั้งค่า")
     }
 }
@@ -406,4 +417,25 @@ struct PrayerToggle: View {
     }
 
     var body: some View { Toggle(name, isOn: $on) }
+}
+
+// MARK: - Wide windows
+
+/// บนจอกว้าง (iPhone Duo กางออก) จำกัดความกว้างของรายการให้อ่านง่าย ชื่อกับเวลาไม่ห่างกันจนอ่านคู่กันยาก
+/// จอแคบไม่เปลี่ยนอะไร เพราะช่องว่างที่เพิ่มเป็น 0
+private struct ReadableWidth: ViewModifier {
+    let maxWidth: CGFloat
+    @State private var width: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .safeAreaPadding(.horizontal, max(0, (width - maxWidth) / 2))
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+    }
+}
+
+extension View {
+    func readableWidth(_ maxWidth: CGFloat = 640) -> some View {
+        modifier(ReadableWidth(maxWidth: maxWidth))
+    }
 }
