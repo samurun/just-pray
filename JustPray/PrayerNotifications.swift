@@ -44,8 +44,8 @@ enum PrayerNotifications {
                 let t = times[i]
                 guard t.time > now else { continue }
                 let content = UNMutableNotificationContent()
-                content.title = "ถึงเวลาละหมาด\(t.name)"
-                content.body = "เวลา \(t.time.formatted(date: .omitted, time: .shortened)) น."
+                content.title = String(localized: "ถึงเวลาละหมาด\(t.name)")
+                content.body = String(localized: "เวลา \(t.time.formatted(date: .omitted, time: .shortened)) น.")
                 content.sound = .default
                 let comps = cal.dateComponents([.year, .month, .day, .hour, .minute], from: t.time)
                 let req = UNNotificationRequest(

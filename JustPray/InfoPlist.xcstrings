@@ -1,0 +1,40 @@
+{
+  "sourceLanguage": "th",
+  "version": "1.0",
+  "strings": {
+    "CFBundleDisplayName": {
+      "extractionState": "manual",
+      "localizations": {
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Just Pray"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Just Pray"
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ใช้ตำแหน่งเพื่อคำนวณเวลาละหมาดและทิศกิบลัต (ไม่ส่งข้อมูลออกนอกเครื่อง)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your location is used to calculate prayer times and the Qibla direction. It never leaves your device."
+          }
+        }
+      }
+    }
+  }
+}

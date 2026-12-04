@@ -149,7 +149,7 @@ struct TimesView: View {
 
             Section {
                 LabeledContent("พิกัด", value: String(format: "%.4f, %.4f", lat, lng))
-                LabeledContent("วิธีคำนวณ", value: method.rawValue)
+                LabeledContent("วิธีคำนวณ", value: method.title)
             } footer: {
                 Label("ทำงานแบบออฟไลน์", systemImage: "wifi.slash")
             }
@@ -160,13 +160,13 @@ struct TimesView: View {
     private func countdown(to t: Date, now: Date) -> String {
         let s = max(0, Int(t.timeIntervalSince(now)))
         let h = s / 3600, m = s % 3600 / 60
-        return h > 0 ? "อีก \(h) ชม. \(m) นาที" : "อีก \(m) นาที \(s % 60) วินาที"
+        return h > 0 ? String(localized: "อีก \(h) ชม. \(m) นาที") : String(localized: "อีก \(m) นาที \(s % 60) วินาที")
     }
 
     private func hijri(_ d: Date) -> String {
         var f = Date.FormatStyle(date: .long, time: .omitted)
         f.calendar = Calendar(identifier: .islamicUmmAlQura)
-        f.locale = Locale(identifier: "th_TH")
+        f.locale = .autoupdatingCurrent
         return d.formatted(f)
     }
 }
@@ -184,8 +184,9 @@ struct QiblaView: View {
                 let diff = (qibla - loc.heading + 540).truncatingRemainder(dividingBy: 360) - 180
                 let aligned = abs(diff) < 3
 
-                let instruction = aligned ? "หันตรงกิบลัตแล้ว"
-                    : (diff > 0 ? "หมุนไปทางขวา \(Int(abs(diff)))°" : "หมุนไปทางซ้าย \(Int(abs(diff)))°")
+                let turn = Int(abs(diff))
+                let instruction = aligned ? String(localized: "หันตรงกิบลัตแล้ว")
+                    : (diff > 0 ? String(localized: "หมุนไปทางขวา \(turn)°") : String(localized: "หมุนไปทางซ้าย \(turn)°"))
                 ScrollView {
                 VStack(spacing: 28) {
                     CompassDial(heading: loc.heading, qibla: qibla, aligned: aligned)
@@ -212,7 +213,7 @@ struct QiblaView: View {
                     HStack(spacing: 0) {
                         stat("กิบลัต", String(format: "%.0f°", qibla))
                         Divider().frame(height: 36)
-                        stat("ระยะทาง", String(format: "%.0f กม.", PrayerCalc.distanceToKaaba(latitude: c.latitude, longitude: c.longitude)))
+                        stat("ระยะทาง", String(localized: "\(Int(PrayerCalc.distanceToKaaba(latitude: c.latitude, longitude: c.longitude).rounded())) กม."))
                     }
                     .padding(.vertical, 12)
                     .accessibilityElement(children: .combine)
@@ -237,7 +238,7 @@ struct QiblaView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func stat(_ title: String, _ value: String) -> some View {
+    private func stat(_ title: LocalizedStringKey, _ value: String) -> some View {
         VStack(spacing: 2) {
             Text(title).font(.caption).foregroundStyle(.secondary)
             Text(value).font(.title3.weight(.semibold)).monospacedDigit()
@@ -321,7 +322,10 @@ struct SettingsView: View {
     @AppStorage("notify") private var notify = false
     @State private var denied = false
 
-    private static let names = ["ซุบฮิ", "ชุรูก", "ซุฮ์ริ", "อัศริ", "มัฆริบ", "อิชาอ์"]
+    private static var names: [String] {
+        [String(localized: "ซุบฮิ"), String(localized: "ชุรูก"), String(localized: "ซุฮ์ริ"),
+         String(localized: "อัศริ"), String(localized: "มัฆริบ"), String(localized: "อิชาอ์")]
+    }
 
     var body: some View {
         Form {
@@ -345,7 +349,7 @@ struct SettingsView: View {
                 Text("การแจ้งเตือน")
             } footer: {
                 if denied {
-                    Text("แอปไม่ได้รับอนุญาตให้แจ้งเตือน เปิดได้ที่ การตั้งค่า › แอป › ละหมาด › การแจ้งเตือน")
+                    Text("แอปไม่ได้รับอนุญาตให้แจ้งเตือน เปิดได้ที่ การตั้งค่า › แอป › Just Pray › การแจ้งเตือน")
                         .foregroundStyle(.orange)
                 } else {
                     Text("แจ้งเตือนทำงานแม้ปิดแอปและไม่มีเน็ต ตั้งไว้ล่วงหน้า \(PrayerNotifications.daysAhead) วัน และต่ออายุทุกครั้งที่เปิดแอป")
@@ -355,7 +359,7 @@ struct SettingsView: View {
 
             Section {
                 Picker("วิธีคำนวณ", selection: $methodRaw) {
-                    ForEach(CalcMethod.allCases) { Text($0.rawValue).tag($0.rawValue) }
+                    ForEach(CalcMethod.allCases) { Text($0.title).tag($0.rawValue) }
                 }
                 .pickerStyle(.inline)
                 .labelsHidden()
@@ -367,7 +371,7 @@ struct SettingsView: View {
 
             Section("เวลาอัศริ") {
                 Picker("มัซฮับ", selection: $madhabRaw) {
-                    ForEach(AsrMadhab.allCases) { Text($0.rawValue).tag($0.rawValue) }
+                    ForEach(AsrMadhab.allCases) { Text($0.title).tag($0.rawValue) }
                 }
                 .pickerStyle(.segmented)
                 .listRowBackground(Color.clear)

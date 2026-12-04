@@ -4,7 +4,10 @@ import SwiftUI
 // วิดเจ็ตหน้าจอโฮม: ละหมาดถัดไป + นับถอยหลัง (คำนวณในเครื่อง ไม่ใช้เน็ต)
 
 private let icons = ["sun.haze.fill", "sunrise.fill", "sun.max.fill", "sun.min.fill", "sunset.fill", "moon.stars.fill"]
-private let shortNames = ["ซุบฮิ", "ชุรูก", "ซุฮ์ริ", "อัศริ", "มัฆริบ", "อิชาอ์"]
+private var shortNames: [String] {
+    [String(localized: "ซุบฮิ"), String(localized: "ชุรูก"), String(localized: "ซุฮ์ริ"),
+     String(localized: "อัศริ"), String(localized: "มัฆริบ"), String(localized: "อิชาอ์")]
+}
 
 struct PrayerEntry: TimelineEntry {
     let date: Date

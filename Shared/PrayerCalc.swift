@@ -11,6 +11,8 @@ enum CalcMethod: String, CaseIterable, Identifiable {
     case isna = "ISNA (อเมริกาเหนือ)"
 
     var id: String { rawValue }
+    /// ชื่อที่แสดงตามภาษาของเครื่อง (rawValue ใช้เป็นค่าที่บันทึกไว้ จึงห้ามเปลี่ยน)
+    var title: String { String(localized: String.LocalizationValue(rawValue)) }
 
     /// มุมดวงอาทิตย์ใต้ขอบฟ้าของฟัจร์ และอิชาอ์ (ถ้า ishaMinutes != nil ใช้นาทีหลังมัฆริบแทน)
     var fajrAngle: Double {
@@ -32,6 +34,7 @@ enum AsrMadhab: String, CaseIterable, Identifiable {
     case shafii = "ชาฟิอี (มาตรฐาน)"
     case hanafi = "ฮะนะฟี"
     var id: String { rawValue }
+    var title: String { String(localized: String.LocalizationValue(rawValue)) }
     var shadowFactor: Double { self == .shafii ? 1 : 2 }
 }
 
@@ -39,8 +42,9 @@ struct PrayerTimes {
     let fajr, sunrise, dhuhr, asr, maghrib, isha: Date
 
     var list: [(name: String, time: Date)] {
-        [("ซุบฮิ (ฟัจร์)", fajr), ("ชุรูก (ตะวันขึ้น)", sunrise), ("ซุฮ์ริ", dhuhr),
-         ("อัศริ", asr), ("มัฆริบ", maghrib), ("อิชาอ์", isha)]
+        [(String(localized: "ซุบฮิ (ฟัจร์)"), fajr), (String(localized: "ชุรูก (ตะวันขึ้น)"), sunrise),
+         (String(localized: "ซุฮ์ริ"), dhuhr), (String(localized: "อัศริ"), asr),
+         (String(localized: "มัฆริบ"), maghrib), (String(localized: "อิชาอ์"), isha)]
     }
 }
 
