@@ -89,7 +89,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             child: SafeArea(
               child: DefaultTextStyle(
                 style: const TextStyle(fontFamily: kFont, color: kInk, fontSize: 15, decoration: TextDecoration.none),
-                child: times == null || c == null ? _finding(context) : _body(context, sky, times, c.lat, c.lng),
+                child: times == null || c == null
+                    ? _finding(context)
+                    // the Qibla from where the phone really is; times from the province (see coordinate)
+                    : _body(context, sky, times, (st.gpsCoordinate ?? c).lat, (st.gpsCoordinate ?? c).lng),
               ),
             ),
           ),
@@ -159,6 +162,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         final h = HijriCalendar.fromDate(_now);
         return s.hijri(h.hDay, h.hMonth, h.hYear);
       }(),
+      place: st.province?.name(thai: s.th),
       onSettings: () => showSettingsSheet(context, st, sky),
     );
 
@@ -255,8 +259,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.date, required this.hijri, required this.onSettings});
+  const _Header({required this.date, required this.hijri, required this.onSettings, this.place});
   final String date, hijri;
+
+  /// The province the times are for, when in Thailand.
+  final String? place;
   final VoidCallback onSettings;
 
   @override
@@ -269,6 +276,27 @@ class _Header extends StatelessWidget {
             Text(date, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
             const SizedBox(height: 2),
             Text(hijri, style: const TextStyle(fontSize: 13, color: kInkSoft)),
+            if (place != null) ...[
+              const SizedBox(height: 4),
+              Semantics(
+                label: S.of(context).timesFor(place!),
+                excludeSemantics: true,
+                child: Row(
+                  children: [
+                    const Icon(CupertinoIcons.location_solid, size: 12, color: kInkSoft),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        place!,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 13, color: kInkSoft),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ],
         ),
       ),

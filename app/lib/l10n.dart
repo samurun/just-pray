@@ -38,6 +38,7 @@ class S {
   );
   String get openSettings => _('เปิดการตั้งค่า', 'Open Settings');
   String get coordinates => _('พิกัด', 'Coordinates');
+  String timesFor(String province) => _('เวลาละหมาดของ$province', 'Prayer times for $province');
   String get method => _('วิธีคำนวณ', 'Calculation Method');
   String get worksOffline => _('ทำงานแบบออฟไลน์', 'Works offline');
   String countdown(Duration d) {
@@ -91,8 +92,8 @@ class S {
     _('ไม่เก็บหรือส่งข้อมูลใดๆ ออกจากเครื่อง', 'No data is collected or leaves your device'),
   ];
   String get disclaimer => _(
-    'เวลาที่แสดงเป็นการคำนวณทางดาราศาสตร์ อาจต่างจากประกาศของมัสยิดหรือหน่วยงานในพื้นที่ได้ 1–3 นาที กรุณายึดตามประกาศในพื้นที่เป็นหลัก ทิศกิบลัตขึ้นกับความแม่นยำของเข็มทิศในเครื่อง ควรอยู่ห่างโลหะและแม่เหล็ก',
-    "Times are astronomical calculations and may differ from your local mosque or authority by 1–3 minutes. Please follow local announcements. Qibla accuracy depends on your phone's compass; keep away from metal and magnets.",
+    'ในประเทศไทย เวลาคำนวณจากตัวเมืองของจังหวัดที่คุณอยู่ คนในจังหวัดเดียวกันจึงเห็นเวลาเดียวกัน เวลาที่แสดงเป็นการคำนวณทางดาราศาสตร์ อาจต่างจากประกาศของมัสยิดหรือหน่วยงานในพื้นที่ได้ 1–3 นาที กรุณายึดตามประกาศในพื้นที่เป็นหลัก ทิศกิบลัตขึ้นกับความแม่นยำของเข็มทิศในเครื่อง ควรอยู่ห่างโลหะและแม่เหล็ก',
+    "In Thailand, times are worked out for the seat of the province you're in, so everyone in a province sees the same times. Times are astronomical calculations and may differ from your local mosque or authority by 1–3 minutes. Please follow local announcements. Qibla accuracy depends on your phone's compass; keep away from metal and magnets.",
   );
 
   String methodTitle(CalcMethod m) => switch (m) {
