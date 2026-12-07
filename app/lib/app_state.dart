@@ -7,6 +7,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'prayer_calc.dart';
+import 'widget_sync.dart';
 
 enum LocationProblem { denied, servicesOff }
 
@@ -49,12 +50,14 @@ class AppState extends ChangeNotifier {
   CalcMethod get method => CalcMethod.fromName(_prefs.getString('method'));
   set method(CalcMethod m) {
     _prefs.setString('method', m.name);
+    _syncWidget();
     notifyListeners();
   }
 
   AsrMadhab get madhab => AsrMadhab.fromName(_prefs.getString('madhab'));
   set madhab(AsrMadhab m) {
     _prefs.setString('madhab', m.name);
+    _syncWidget();
     notifyListeners();
   }
 
@@ -107,6 +110,8 @@ class AppState extends ChangeNotifier {
   /// every resume), so a permission granted in Settings or GPS switched back on is picked up.
   /// Asks for permission only the first time, so returning from the dialog can't loop it.
   Future<void> start() async {
+    // On every launch and resume, so the Android widget's days of times stay current.
+    _syncWidget();
     _compassSub ??= FlutterCompass.events?.listen((e) {
       final h = e.heading;
       if (h == null) return;
@@ -138,6 +143,7 @@ class AppState extends ChangeNotifier {
         (pos) {
           _prefs.setDouble('lat', pos.latitude);
           _prefs.setDouble('lng', pos.longitude);
+          _syncWidget();
           _setProblem(null);
           notifyListeners();
         },
@@ -151,6 +157,13 @@ class AppState extends ChangeNotifier {
     } finally {
       _starting = false;
     }
+  }
+
+  /// Hands the last location and the settings to the home-screen widget.
+  void _syncWidget() {
+    final c = coordinate;
+    if (c == null) return;
+    WidgetSync.push(lat: c.lat, lng: c.lng, method: method, madhab: madhab);
   }
 
   void _setProblem(LocationProblem? p) {

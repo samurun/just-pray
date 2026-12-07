@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">ละหมาดถัดไป</string>
+    <string name="widget_description">แสดงเวลาละหมาดถัดไปพร้อมนับถอยหลัง</string>
+    <string name="next">ถัดไป</string>
+    <string name="in_time">อีก</string>
+    <string name="open_app">เปิด Just Pray เพื่อหาตำแหน่ง</string>
+    <string name="next_prayer_is">ละหมาดถัดไป %1$s</string>
+    <string name="fajr">ซุบฮิ</string>
+    <string name="sunrise">ชุรูก</string>
+    <string name="dhuhr">ซุฮ์ริ</string>
+    <string name="asr">อัศริ</string>
+    <string name="maghrib">มัฆริบ</string>
+    <string name="isha">อิชาอ์</string>
+</resources>
