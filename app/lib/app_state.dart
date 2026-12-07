@@ -7,6 +7,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'prayer_calc.dart';
+import 'provinces.dart';
 import 'widget_sync.dart';
 
 enum LocationProblem { denied, servicesOff }
@@ -73,10 +74,23 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Last known position; kept so the app works before GPS gets a fix.
-  ({double lat, double lng})? get coordinate {
+  /// Last known GPS position; kept so the app works before GPS gets a fix.
+  ({double lat, double lng})? get gpsCoordinate {
     final lat = _prefs.getDouble('lat'), lng = _prefs.getDouble('lng');
     return lat == null || lng == null ? null : (lat: lat, lng: lng);
+  }
+
+  /// The Thai province the phone is in (by the nearest provincial seat), or null outside Thailand.
+  Province? get province {
+    final g = gpsCoordinate;
+    return g == null ? null : Province.nearest(g.lat, g.lng);
+  }
+
+  /// Where times and the Qibla are worked out for: the provincial seat in Thailand, so everyone
+  /// in a province sees the same times, as on a provincial timetable; elsewhere the GPS position.
+  ({double lat, double lng})? get coordinate {
+    final p = province;
+    return p != null ? (lat: p.lat, lng: p.lng) : gpsCoordinate;
   }
 
   /// Why there is no fix yet, when there is a reason the user can act on.
