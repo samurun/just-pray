@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home-screen widget, on the app's morning sky -->
+    <color name="widget_top">#FF0A3550</color>
+    <color name="widget_bottom">#FF2A7896</color>
+    <color name="widget_ink">#FFFFFFFF</color>
+    <color name="widget_soft">#A6FFFFFF</color>
+    <color name="widget_accent">#FF9FE1CB</color>
+</resources>
