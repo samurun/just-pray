@@ -44,8 +44,12 @@ void main() {
   });
 
   test('Bangkok 4 Dec 2026 reads as expected', () {
-    final t = PrayerCalc.times(DateTime.utc(2026, 12, 4, 5),
-        latitude: 13.7563, longitude: 100.5018, utcOffset: const Duration(hours: 7));
+    final t = PrayerCalc.times(
+      DateTime.utc(2026, 12, 4, 5),
+      latitude: 13.7563,
+      longitude: 100.5018,
+      utcOffset: const Duration(hours: 7),
+    );
     String hm(DateTime d) {
       final l = d.add(const Duration(hours: 7));
       return '${l.hour}:${l.minute.toString().padLeft(2, '0')}';

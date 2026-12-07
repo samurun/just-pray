@@ -1,0 +1,159 @@
+// Thai and English text, taken from the Swift app's String Catalog.
+import 'package:flutter/widgets.dart';
+import 'package:intl/intl.dart';
+
+import 'prayer_calc.dart';
+
+class S {
+  const S._(this.th);
+
+  /// Thai when the device language is Thai, English otherwise (same rule as the Swift app).
+  final bool th;
+
+  static S of(BuildContext context) => S._(Localizations.localeOf(context).languageCode == 'th');
+
+  String get locale => th ? 'th' : 'en';
+  String _(String thai, String en) => th ? thai : en;
+
+  // tabs and titles
+  String get prayerTimes => _('เวลาละหมาด', 'Prayer Times');
+  String get qibla => _('กิบลัต', 'Qibla');
+  String get settings => _('ตั้งค่า', 'Settings');
+  String get times => _('เวลา', 'Times');
+  String get done => _('เสร็จ', 'Done');
+  String get today => _('วันนี้', 'Today');
+
+  // times
+  String get next => _('ถัดไป', 'Next');
+  String get findingLocation => _('กำลังหาตำแหน่ง', 'Finding your location');
+  String get gpsNoInternet =>
+      _('แอปใช้ GPS ในเครื่อง ไม่ต้องใช้อินเทอร์เน็ต', "Uses your phone's GPS. No internet needed.");
+  String get locationDenied => _(
+    'แอปต้องใช้ตำแหน่งเพื่อคำนวณเวลาละหมาด เปิดสิทธิ์ตำแหน่งได้ในการตั้งค่า',
+    'Prayer times need your location. Allow location access in Settings.',
+  );
+  String get locationOff => _(
+    'บริการตำแหน่งปิดอยู่ เปิดบริการตำแหน่งเพื่อคำนวณเวลาละหมาด',
+    'Location services are off. Turn them on to calculate prayer times.',
+  );
+  String get openSettings => _('เปิดการตั้งค่า', 'Open Settings');
+  String get coordinates => _('พิกัด', 'Coordinates');
+  String get method => _('วิธีคำนวณ', 'Calculation Method');
+  String get worksOffline => _('ทำงานแบบออฟไลน์', 'Works offline');
+  String countdown(Duration d) {
+    final s = d.isNegative ? 0 : d.inSeconds;
+    final h = s ~/ 3600, m = s % 3600 ~/ 60;
+    if (h > 0) return _('อีก $h ชม. $m นาที', 'in $h hr $m min');
+    return _('อีก $m นาที ${s % 60} วินาที', 'in $m min ${s % 60} sec');
+  }
+
+  /// Names as listed on the times screen.
+  List<String> get prayerNames => th
+      ? const ['ซุบฮิ (ฟัจร์)', 'ชุรูก (ตะวันขึ้น)', 'ซุฮ์ริ', 'อัศริ', 'มัฆริบ', 'อิชาอ์']
+      : const ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+
+  /// Short names, for settings.
+  List<String> get prayerShort => th
+      ? const ['ซุบฮิ', 'ชุรูก', 'ซุฮ์ริ', 'อัศริ', 'มัฆริบ', 'อิชาอ์']
+      : const ['Fajr', 'Sunrise', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
+
+  // qibla
+  String get facingQibla => _('หันตรงกิบลัตแล้ว', 'Facing the Qibla');
+  String turnRight(int d) => _('หมุนไปทางขวา $d°', 'Turn right $d°');
+  String turnLeft(int d) => _('หมุนไปทางซ้าย $d°', 'Turn left $d°');
+  String get distance => _('ระยะทาง', 'Distance');
+  String km(int v) => _('${NumberFormat('#,##0').format(v)} กม.', '${NumberFormat('#,##0').format(v)} km');
+  String get calibrate =>
+      _('ปรับเทียบเข็มทิศโดยโบกเครื่องเป็นรูปเลข 8', 'Calibrate the compass by moving your phone in a figure 8');
+  String noCompass(int bearing) => _(
+    'เครื่องนี้ไม่มีเข็มทิศ กิบลัตอยู่ที่ $bearing° จากทิศเหนือ',
+    'No compass on this phone. The Qibla is $bearing° from north.',
+  );
+  String get waitingCompass => _('กำลังอ่านเข็มทิศ…', 'Reading the compass…');
+  String get qiblaCompass => _('เข็มทิศกิบลัต', 'Qibla compass');
+
+  // settings
+  String get notifications => _('การแจ้งเตือน', 'Notifications');
+  String get prayerAlerts => _('แจ้งเตือนเมื่อถึงเวลา', 'Prayer Alerts');
+  String alertsFooter(int days) => _(
+    'แจ้งเตือนทำงานแม้ปิดแอปและไม่มีเน็ต ตั้งไว้ล่วงหน้า $days วัน และต่ออายุทุกครั้งที่เปิดแอป',
+    "Alerts work even when the app is closed and offline. They're scheduled $days days ahead and renewed each time you open the app.",
+  );
+  String get methodFooter =>
+      _('เลือกให้ตรงกับตารางเวลาของมัสยิดในพื้นที่', 'Choose the method your local mosque uses.');
+  String get asrTime => _('เวลาอัศริ', 'Asr Time');
+  String get about => _('เกี่ยวกับ', 'About');
+  List<String> get aboutLines => [
+    _('ไม่มีโฆษณา ตลอดไป', 'No ads, ever'),
+    _('ไม่ใช้อินเทอร์เน็ต', 'No internet needed'),
+    _('คำนวณด้วยสูตรดาราศาสตร์ในเครื่อง', 'Calculated on-device with astronomical formulas'),
+    _('ใช้ GPS และเข็มทิศของเครื่อง', "Uses your phone's GPS and compass"),
+    _('ไม่เก็บหรือส่งข้อมูลใดๆ ออกจากเครื่อง', 'No data is collected or leaves your device'),
+  ];
+  String get disclaimer => _(
+    'เวลาที่แสดงเป็นการคำนวณทางดาราศาสตร์ อาจต่างจากประกาศของมัสยิดหรือหน่วยงานในพื้นที่ได้ 1–3 นาที กรุณายึดตามประกาศในพื้นที่เป็นหลัก ทิศกิบลัตขึ้นกับความแม่นยำของเข็มทิศในเครื่อง ควรอยู่ห่างโลหะและแม่เหล็ก',
+    "Times are astronomical calculations and may differ from your local mosque or authority by 1–3 minutes. Please follow local announcements. Qibla accuracy depends on your phone's compass; keep away from metal and magnets.",
+  );
+
+  String methodTitle(CalcMethod m) => switch (m) {
+    CalcMethod.mwl => 'Muslim World League',
+    CalcMethod.singapore => _('สิงคโปร์/มาเลเซีย (JAKIM)', 'Singapore/Malaysia (JAKIM)'),
+    CalcMethod.egypt => 'Egyptian',
+    CalcMethod.karachi => 'Karachi',
+    CalcMethod.ummAlQura => _('Umm al-Qura (มักกะฮ์)', 'Umm al-Qura (Makkah)'),
+    CalcMethod.isna => _('ISNA (อเมริกาเหนือ)', 'ISNA (North America)'),
+  };
+
+  String madhabTitle(AsrMadhab m) => switch (m) {
+    AsrMadhab.shafii => _('ชาฟิอี (มาตรฐาน)', "Shafi'i (Standard)"),
+    AsrMadhab.hanafi => _('ฮะนะฟี', 'Hanafi'),
+  };
+
+  // formatting, matching what iOS prints for each language
+  String time(DateTime d, {bool use24h = false}) =>
+      (th || use24h ? DateFormat('H:mm', locale) : DateFormat.jm(locale)).format(d.toLocal());
+
+  /// Short date for the top of the home screen, e.g. "อังคาร 8 ธ.ค." / "Tue, Dec 8".
+  String shortDate(DateTime d) => DateFormat(th ? 'EEEE d MMM' : 'EEE, MMM d', locale).format(d);
+
+  /// The clock time and, for 12-hour English, the AM/PM marker on its own,
+  /// so it can be set smaller than the digits.
+  ({String clock, String? period}) timeParts(DateTime d, {bool use24h = false}) {
+    if (th || use24h) return (clock: DateFormat('H:mm', locale).format(d.toLocal()), period: null);
+    return (clock: DateFormat('h:mm', locale).format(d.toLocal()), period: DateFormat('a', locale).format(d.toLocal()));
+  }
+
+  String dayHeader(DateTime d) => DateFormat(th ? 'EEEEที่ d MMMM' : 'EEEE, MMMM d', locale).format(d);
+
+  static const _hijriTh = [
+    'มุฮะร์รอม',
+    'ซอฟาร์',
+    'รอบี I',
+    'รอบี II',
+    'จุมาดา I',
+    'จุมาดา II',
+    'รอจับ',
+    'ชะอ์บาน',
+    'รอมะดอน',
+    'เชาวัล',
+    'ซุลกิอ์ดะฮ์',
+    'ซุลหิจญะฮ์',
+  ];
+  static const _hijriEn = [
+    'Muharram',
+    'Safar',
+    'Rabiʻ I',
+    'Rabiʻ II',
+    'Jumada I',
+    'Jumada II',
+    'Rajab',
+    'Shaʻban',
+    'Ramadan',
+    'Shawwal',
+    'Dhuʻl-Qiʻdah',
+    'Dhuʻl-Hijjah',
+  ];
+
+  String hijri(int day, int month, int year) =>
+      th ? '$day ${_hijriTh[month - 1]} ฮ.ศ. $year' : '${_hijriEn[month - 1]} $day, $year AH';
+}

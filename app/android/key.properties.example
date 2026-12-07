@@ -1,0 +1,5 @@
+# Copy to key.properties (gitignored) to sign release builds with the Just Pray release key.
+storePassword=
+keyPassword=
+keyAlias=justpray
+storeFile=/absolute/path/to/justpray-release.jks
