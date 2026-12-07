@@ -1,30 +1,55 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:just_pray/app_state.dart';
 import 'package:just_pray/main.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  setUpAll(() => initializeDateFormatting());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+  testWidgets('dial shows times and Qibla; settings sheet changes the method', (tester) async {
+    tester.view.physicalSize = const Size(1206, 2622);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setPrefix(''); // the app reads the Swift app's keys without a prefix
+    // values as the Swift app left them in UserDefaults
+    SharedPreferences.setMockInitialValues({'lat': 13.7563, 'lng': 100.5018, 'method': 'Umm al-Qura (มักกะฮ์)'});
+    final state = await AppState.load();
+    tester.platformDispatcher.localesTestValue = const [Locale('en')];
+    await tester.pumpWidget(JustPrayApp(state: state));
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text('Dhuhr'), findsOneWidget);
+    expect(find.text('Isha'), findsOneWidget);
+
+    await tester.tap(find.text('Qibla'));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('287°'), findsOneWidget);
+    expect(find.text('6,451 km'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Settings'));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1)); // sheet slides up
+    expect(state.method.name, 'ummAlQura');
+    await tester.scrollUntilVisible(find.text('Karachi'), 200, scrollable: find.byType(Scrollable).last);
+    await tester.pump();
+    await tester.tap(find.text('Karachi'));
+    await tester.pump();
+    expect(state.method.name, 'karachi');
+  });
+
+  testWidgets('a device language other than Thai or English gets English, not Thai', (tester) async {
+    tester.view.physicalSize = const Size(1206, 2622);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({'lat': 13.7563, 'lng': 100.5018});
+    final state = await AppState.load();
+    tester.platformDispatcher.localesTestValue = const [Locale('ms')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    await tester.pumpWidget(JustPrayApp(state: state));
+    await tester.pump();
+    expect(find.text('Qibla'), findsOneWidget);
+    expect(find.text('กิบลัต'), findsNothing);
   });
 }

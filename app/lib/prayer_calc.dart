@@ -119,7 +119,8 @@ class PrayerCalc {
     double sunAngleTime(double angle, double t, {required bool ccw}) {
       final dec = _sunPosition(jd + t).dec;
       final noon = midDay(t);
-      final v = (-math.sin(_rad(angle)) - math.sin(_rad(dec)) * math.sin(_rad(lat))) /
+      final v =
+          (-math.sin(_rad(angle)) - math.sin(_rad(dec)) * math.sin(_rad(lat))) /
           (math.cos(_rad(dec)) * math.cos(_rad(lat)));
       final h = _deg(math.acos(math.min(1.0, math.max(-1.0, v)))) / 15;
       return noon + (ccw ? -h : h);
@@ -150,9 +151,7 @@ class PrayerCalc {
     r[2] += 1.0 / 60; // Dhuhr: one minute after the zenith, by custom
 
     final startOfDay = DateTime.utc(local.year, local.month, local.day).subtract(offset);
-    return PrayerTimes([
-      for (final x in r) startOfDay.add(Duration(seconds: (x * 3600).round())),
-    ]);
+    return PrayerTimes([for (final x in r) startOfDay.add(Duration(seconds: (x * 3600).round()))]);
   }
 
   /// Qibla direction in degrees clockwise from true north.
@@ -168,8 +167,7 @@ class PrayerCalc {
     const r = 6371.0;
     final p1 = _rad(latitude), p2 = _rad(_kaabaLat);
     final dp = p2 - p1, dl = _rad(_kaabaLng - longitude);
-    final a = math.sin(dp / 2) * math.sin(dp / 2) +
-        math.cos(p1) * math.cos(p2) * math.sin(dl / 2) * math.sin(dl / 2);
+    final a = math.sin(dp / 2) * math.sin(dp / 2) + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) * math.sin(dl / 2);
     return 2 * r * math.atan2(math.sqrt(a), math.sqrt(1 - a));
   }
 }
