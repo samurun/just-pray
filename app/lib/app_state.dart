@@ -110,10 +110,11 @@ class AppState extends ChangeNotifier {
   double headingAccuracy = -1;
 
   /// The compass needs a figure-8 calibration. Android reports only 15/30/45° (high, medium,
-  /// low), so medium is fine there; iOS reports real degrees.
+  /// low), and a compass at medium has been seen 20° out, so anything short of high asks for
+  /// calibration there; iOS reports real degrees.
   bool get needsCalibration {
     if (!hasHeading) return false;
-    final limit = defaultTargetPlatform == TargetPlatform.android ? 30 : 20;
+    final limit = defaultTargetPlatform == TargetPlatform.android ? 15 : 20;
     return headingAccuracy < 0 || headingAccuracy > limit;
   }
 
