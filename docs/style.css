@@ -84,12 +84,20 @@ h1 { font-size: clamp(40px, 7vw, 64px); line-height: 1.2; letter-spacing: -.02em
 .shots {
   display: flex; gap: 20px; justify-content: center;
   padding: 24px 24px 64px; overflow-x: auto; scroll-snap-type: x mandatory;
+  /* still scrolls by swipe, trackpad and shift+wheel; just no bar under the screenshots */
+  scrollbar-width: none;
 }
+.shots::-webkit-scrollbar { display: none; }
 .shots img {
   width: 230px; flex: none; border-radius: 32px; scroll-snap-align: center;
   box-shadow: 0 10px 40px rgba(0, 0, 0, .14);
 }
-@media (max-width: 1040px) { .shots { justify-content: flex-start; } }
+/* when they don't all fit: a carousel that stops on one screenshot at a time, centred,
+   with room either side so the first and last can centre too */
+@media (max-width: 1040px) {
+  .shots { justify-content: flex-start; padding-inline: calc(50% - 115px); }
+  .shots img { scroll-snap-stop: always; }
+}
 
 /* sections */
 section { padding-block: 88px; }
@@ -167,23 +175,24 @@ footer .spacer { flex: 1; }
 .brand img { transition: transform .5s var(--ease-spring); }
 .brand:hover img { transform: rotate(-8deg) scale(1.08); }
 
-/* buttons: hover lift, press squish */
-.lang, .cta { transition: transform .3s var(--ease-out), background-color .25s, opacity .2s; }
+/* buttons: colour changes here; the lift, squish, lean and ripple are in motion.js */
+.lang, .cta { position: relative; overflow: hidden; transition: background-color .25s, opacity .2s; }
 .lang:hover { background: color-mix(in srgb, var(--accent) 20%, transparent); }
-.lang:active { transform: scale(.92); }
-.cta:hover { transform: scale(1.04); opacity: 1; }
-.cta:active { transform: scale(.97); }
+.cta:hover { opacity: 1; }
+.lang > span { display: inline-block; }
+.ripple {
+  position: absolute; left: 0; top: 0; border-radius: 50%;
+  background: currentColor; pointer-events: none;
+}
 
-/* cards and screenshots: gentle lift on hover */
-.card { transition: transform .6s var(--ease-out), box-shadow .6s var(--ease-out); }
-.card .ico { display: inline-block; transition: transform .6s var(--ease-spring); }
-.shots img { transition: transform .6s var(--ease-out), box-shadow .6s var(--ease-out); }
+/* cards, screenshots and FAQ: shadows and tints here; motion.js moves them */
+.card { transition: box-shadow .6s var(--ease-out); }
+.card .ico { display: inline-block; }
+.shots img { transition: box-shadow .6s var(--ease-out); }
 .faq details { transition: background-color .25s; }
 @media (hover: hover) {
-  .card:hover { transform: translateY(-6px); box-shadow: 0 20px 44px rgba(0, 0, 0, .09); }
-  .card:hover .ico { transform: scale(1.2) rotate(-8deg); }
-  .compare .card:hover { transform: translateY(-4px); }
-  .shots img:hover { transform: translateY(-10px) scale(1.02); box-shadow: 0 24px 60px rgba(0, 0, 0, .2); }
+  .card:hover { box-shadow: 0 20px 44px rgba(0, 0, 0, .09); }
+  .shots img:hover { box-shadow: 0 24px 60px rgba(0, 0, 0, .2); }
   .faq details:hover { background: color-mix(in srgb, var(--card) 92%, var(--accent)); }
 }
 @media (prefers-color-scheme: dark) and (hover: hover) {
@@ -192,7 +201,7 @@ footer .spacer { flex: 1; }
 
 /* the rest needs motion.js (it adds html.motion; skipped for reduced motion) */
 
-/* nav: clear at the top, glass once you scroll */
+/* nav: clear at the top, glass once you scroll, with a reading-progress line */
 html.motion .nav {
   transition: background-color .4s var(--ease-apple), border-color .4s var(--ease-apple),
               -webkit-backdrop-filter .4s, backdrop-filter .4s;
@@ -201,39 +210,20 @@ html.motion .nav:not(.scrolled) {
   background: transparent; border-bottom-color: transparent;
   -webkit-backdrop-filter: none; backdrop-filter: none;
 }
-
-/* hero: blur-in intro, then recedes as you scroll (--p from 0 to 1) */
-html.motion .hero {
-  transform-origin: 50% 0;
-  transform: translateY(calc(var(--p, 0) * 60px)) scale(calc(1 - var(--p, 0) * .08));
-  opacity: calc(1 - var(--p, 0) * 1.15);
-  will-change: transform, opacity;
+.nav .progress {
+  position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+  background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none;
 }
-html.motion .hero > * {
-  opacity: 0; transform: translateY(28px); filter: blur(10px);
-  transition: opacity 1s var(--ease-out), transform 1.2s var(--ease-out), filter 1s var(--ease-out);
-  transition-delay: calc(var(--i, 0) * 90ms + 80ms);
-}
-html.motion .hero > .icon { transform: scale(.6) rotate(-12deg); }
-html.motion.ready .hero > * { opacity: 1; transform: none; filter: none; }
-html.motion.settled .hero > * { transition-delay: 0s; }
-html.motion.settled .hero > .icon { transition: transform .5s var(--ease-out), box-shadow .5s; }
 
-/* screenshots: the strip grows into place as it scrolls in (--s from .9 to 1) */
-html.motion .shots { transform: scale(var(--s, 1)); transform-origin: 50% 0; }
-
-/* reveal on scroll: rise, sharpen and fade in, staggered by --d */
-html.motion [data-reveal] {
-  opacity: 0; transform: translateY(40px); filter: blur(6px);
-  transition: opacity .9s var(--ease-out), transform 1.1s var(--ease-out), filter .9s var(--ease-out);
-  transition-delay: calc(var(--d, 0) * 90ms);
+/* hidden until motion.js brings them in (the same list as in motion.js) */
+html.motion .hero > *,
+html.motion :is(h2, .sub, .shots img, .grid .card, .compare .card, .compare li, .faq details, .doc > div > *):not(.hero *) {
+  opacity: 0; visibility: hidden;
 }
-html.motion .shots img[data-reveal] { transform: translateY(80px) scale(.96); }
-html.motion .compare li[data-reveal] { transform: translateX(-16px); filter: none; }
-html.motion [data-reveal].in { opacity: 1; transform: none; filter: none; }
+html.motion .hero { will-change: transform, opacity; }
 
 /* the Just Pray card glows once when it appears */
-html.motion .compare .us.in { animation: glow 1.6s var(--ease-out) .5s; }
+.compare .us.glow { animation: glow 1.6s var(--ease-out); }
 @keyframes glow {
   0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
   100% { box-shadow: 0 0 0 18px transparent; }

@@ -1,138 +1,244 @@
-// Apple-style motion: scroll reveals, scroll-linked hero, glass nav, smooth FAQ, icon tilt.
-// Everything is skipped when the visitor asks for reduced motion.
+// Micro-interactions, with GSAP and ScrollTrigger served from this site (vendor/), so the
+// page still makes no requests anywhere else. Skipped entirely for reduced motion, and the
+// page shows as plain if GSAP fails to load.
 (function () {
-  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduced) return;
   var root = document.documentElement;
+  if (!window.matchMedia || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  // Hides what is about to animate in (style.css), before the first paint.
   root.classList.add("motion");
 
-  function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
-
+  // GSAP loads with defer, so it is ready by DOMContentLoaded.
   document.addEventListener("DOMContentLoaded", function () {
-    var nav = document.querySelector(".nav");
-    var hero = document.querySelector(".hero");
-    var shots = document.querySelector(".shots");
+    var gsap = window.gsap, ST = window.ScrollTrigger;
+    if (!gsap || !ST) { root.classList.remove("motion"); return; }
+    gsap.registerPlugin(ST);
 
-    // 1. hero intro: stagger children, then let them settle so hovers have no delay
+    var fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+    var $ = function (s) { return document.querySelector(s); };
+    var all = function (s) { return gsap.utils.toArray(s); };
+    var nav = $(".nav"), hero = $(".hero"), shots = $(".shots");
+
+    // 1. hero: the icon drops in with a little spin, then the rest rises out of a blur
     if (hero) {
-      Array.prototype.forEach.call(hero.children, function (el, i) { el.style.setProperty("--i", i); });
-    }
-    requestAnimationFrame(function () {
-      requestAnimationFrame(function () { root.classList.add("ready"); });
-    });
-    setTimeout(function () { root.classList.add("settled"); }, 1800);
-
-    // 2. reveal on scroll, staggered within each group
-    var groups = [
-      ["h2, .sub", false],
-      [".shots img", true],
-      [".grid .card", true],
-      [".compare .card", true],
-      [".compare li", true],
-      [".faq details", true],
-      [".doc > div > *", false]
-    ];
-    var targets = [];
-    groups.forEach(function (g) {
-      var els = document.querySelectorAll(g[0]);
-      var n = 0, lastParent = null;
-      Array.prototype.forEach.call(els, function (el) {
-        if (el.closest(".hero")) return;
-        if (el.parentElement !== lastParent) { n = 0; lastParent = el.parentElement; }
-        // screenshots: count per language so both sets stagger from zero
-        if (g[1]) el.style.setProperty("--d", el.matches(".shots img") ? (n++ % 4) : n++);
-        el.setAttribute("data-reveal", "");
-        targets.push(el);
-      });
-    });
-
-    function done(el) {
-      // once shown, drop the reveal rules so hover transitions run without delay
-      el.addEventListener("transitionend", function end(e) {
-        if (e.propertyName !== "opacity") return;
-        el.removeEventListener("transitionend", end);
-        el.removeAttribute("data-reveal");
-        el.classList.remove("in");
-      });
-      el.classList.add("in");
-    }
-
-    if ("IntersectionObserver" in window) {
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          if (e.isIntersecting) { done(e.target); io.unobserve(e.target); }
-        });
-      }, { rootMargin: "0px 0px -8% 0px", threshold: 0.12 });
-      targets.forEach(function (el) { io.observe(el); });
-    } else {
-      targets.forEach(done);
-    }
-
-    // elements of the other language were display:none; reveal the ones now on screen
-    window.addEventListener("langchange", function () {
-      document.querySelectorAll("[data-reveal]").forEach(function (el) {
-        var r = el.getBoundingClientRect();
-        if (r.width && r.top < innerHeight && r.bottom > 0) done(el);
-      });
-    });
-
-    // 3. scroll-linked: glass nav, hero recedes, screenshots grow into place
-    var ticking = false;
-    function onScroll() {
-      ticking = false;
-      var y = window.scrollY;
-      if (nav) nav.classList.toggle("scrolled", y > 8);
-      if (hero) hero.style.setProperty("--p", clamp(y / (hero.offsetHeight || 1), 0, 1).toFixed(3));
-      if (shots) {
-        var r = shots.getBoundingClientRect();
-        var t = clamp((innerHeight - r.top) / (innerHeight * 0.65), 0, 1);
-        shots.style.setProperty("--s", (0.9 + 0.1 * t).toFixed(3));
+      var icon = hero.querySelector(".icon");
+      var intro = gsap.timeline({ defaults: { ease: "expo.out", duration: 1.1 } });
+      if (icon) {
+        intro.fromTo(icon, { autoAlpha: 0, scale: 0.4, rotation: -24, y: 24 },
+          { autoAlpha: 1, scale: 1, rotation: 0, y: 0, duration: 1, ease: "back.out(1.7)" });
       }
-    }
-    window.addEventListener("scroll", function () {
-      if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
-    }, { passive: true });
-    window.addEventListener("resize", onScroll);
-    onScroll();
+      intro.fromTo(hero.querySelectorAll(":scope > :not(.icon)"),
+        { autoAlpha: 0, y: 30, filter: "blur(10px)" },
+        { autoAlpha: 1, y: 0, filter: "blur(0px)", stagger: 0.09, clearProps: "filter,transform" }, "-=0.65");
+      // the "no ads" badge gives a small nod once it's in
+      intro.to(".hero .badge", { scale: 1.08, duration: 0.22, ease: "power2.out", yoyo: true, repeat: 1 }, "-=0.6");
+      intro.add(function () { tilt(icon); });
 
-    // 4. FAQ: animate the answer open and closed instead of snapping
-    document.querySelectorAll(".faq details").forEach(function (d) {
+      // then it recedes as you scroll past
+      gsap.to(hero, {
+        y: 60, scale: 0.92, autoAlpha: 0, ease: "none", transformOrigin: "50% 0",
+        scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: 0.4 }
+      });
+    }
+
+    // 2. nav: clear at the top, glass once you scroll, with a thin reading-progress line
+    if (nav) {
+      var bar = document.createElement("div");
+      bar.className = "progress";
+      bar.setAttribute("aria-hidden", "true");
+      nav.appendChild(bar);
+      gsap.fromTo(bar, { scaleX: 0 }, {
+        scaleX: 1, ease: "none",
+        scrollTrigger: { start: 0, end: "max", scrub: 0.3 }
+      });
+      ST.create({
+        start: 0, end: "max",
+        onUpdate: function (self) { nav.classList.toggle("scrolled", self.scroll() > 8); }
+      });
+      nav.classList.toggle("scrolled", scrollY > 8);
+    }
+
+    // 3. reveal on scroll: rise, sharpen and fade in, staggered within each batch.
+    // Elements of the hidden language reveal at once, so switching language shows them as is.
+    function reveal(selector, from, extra) {
+      var els = all(selector).filter(function (el) { return !el.closest(".hero"); });
+      if (!els.length) return;
+      gsap.set(els, from);
+      ST.batch(els, {
+        start: "top bottom-=40", once: true,
+        onEnter: function (batch) {
+          gsap.to(batch, Object.assign({
+            autoAlpha: 1, x: 0, y: 0, scale: 1, filter: "blur(0px)",
+            duration: 1, ease: "expo.out", stagger: 0.09, overwrite: "auto",
+            clearProps: "filter,transform"
+          }, extra || {}));
+        }
+      });
+    }
+    reveal("h2, .sub", { y: 36, filter: "blur(6px)" });
+    reveal(".shots img", { y: 80, scale: 0.96 }, { duration: 1.2 });
+    reveal(".grid .card", { y: 40, filter: "blur(6px)" });
+    reveal(".faq details", { y: 24 });
+    reveal(".doc > div > *", { y: 24, filter: "blur(4px)" });
+
+    // 4. screenshots: the strip grows into place as it scrolls in
+    if (shots) {
+      gsap.fromTo(shots, { scale: 0.9 }, {
+        scale: 1, ease: "none", transformOrigin: "50% 0",
+        scrollTrigger: { trigger: shots, start: "top bottom", end: "top 35%", scrub: 0.4 }
+      });
+    }
+
+    // 5. no-ads comparison: the cards rise, then their rows follow; ours pops and glows
+    all(".compare .card").forEach(function (card, i) {
+      var us = card.classList.contains("us");
+      var rows = card.querySelectorAll("li");
+      gsap.set(card, { y: 40 });
+      gsap.set(rows, us ? { scale: 0.85, x: -8 } : { x: -16 });
+      ST.create({
+        trigger: card, start: "top bottom-=40", once: true,
+        onEnter: function () {
+          gsap.timeline({ delay: i * 0.12 })
+            .to(card, { autoAlpha: 1, y: 0, duration: 1, ease: "expo.out", clearProps: "transform" })
+            .to(rows, {
+              autoAlpha: 1, x: 0, scale: 1, stagger: 0.08, duration: us ? 0.6 : 0.5,
+              ease: us ? "back.out(2.2)" : "power3.out", clearProps: "transform"
+            }, "-=0.7")
+            .add(function () { if (us) card.classList.add("glow"); });
+        }
+      });
+    });
+
+    // 6. cards lean toward the pointer and their emoji wiggles (mouse / trackpad only)
+    if (fine) {
+      all(".card").forEach(function (card) {
+        var ico = card.querySelector(".ico");
+        var rx = gsap.quickTo(card, "rotationX", { duration: 0.5, ease: "power3" });
+        var ry = gsap.quickTo(card, "rotationY", { duration: 0.5, ease: "power3" });
+        var lift = gsap.quickTo(card, "y", { duration: 0.5, ease: "power3" });
+        var flat = card.closest(".compare") ? 0.5 : 1; // the comparison cards lean less
+        gsap.set(card, { transformPerspective: 900 });
+        card.addEventListener("pointerenter", function () {
+          lift(-6 * flat);
+          if (ico) {
+            gsap.fromTo(ico, { rotation: 0 }, {
+              keyframes: { rotation: [0, -16, 12, -6, 0], scale: [1, 1.3, 1.22, 1.2, 1.2] },
+              duration: 0.7, ease: "power1.inOut", overwrite: true
+            });
+          }
+        });
+        card.addEventListener("pointermove", function (e) {
+          var r = card.getBoundingClientRect();
+          rx(-((e.clientY - r.top) / r.height - 0.5) * 6 * flat);
+          ry(((e.clientX - r.left) / r.width - 0.5) * 6 * flat);
+        });
+        card.addEventListener("pointerleave", function () {
+          rx(0); ry(0); lift(0);
+          if (ico) gsap.to(ico, { scale: 1, rotation: 0, duration: 0.6, ease: "elastic.out(1, 0.5)", overwrite: true });
+        });
+      });
+
+      // screenshots lift toward you
+      all(".shots img").forEach(function (img) {
+        img.addEventListener("pointerenter", function () {
+          gsap.to(img, { y: -10, scale: 1.03, duration: 0.5, ease: "power3.out", overwrite: "auto" });
+        });
+        img.addEventListener("pointerleave", function () {
+          gsap.to(img, { y: 0, scale: 1, duration: 0.6, ease: "power3.out", overwrite: "auto" });
+        });
+      });
+    }
+
+    // 7. buttons: the download button leans toward the pointer; presses squish and spring back,
+    // with a ripple from where you pressed
+    all(".cta:not(.ghost), .lang").forEach(function (btn) {
+      var magnetic = fine && btn.classList.contains("cta");
+      var xTo = magnetic && gsap.quickTo(btn, "x", { duration: 0.6, ease: "power3" });
+      var yTo = magnetic && gsap.quickTo(btn, "y", { duration: 0.6, ease: "power3" });
+      if (fine) {
+        btn.addEventListener("pointerenter", function () {
+          gsap.to(btn, { scale: 1.05, duration: 0.35, ease: "power3.out" });
+        });
+      }
+      if (magnetic) {
+        btn.addEventListener("pointermove", function (e) {
+          var r = btn.getBoundingClientRect();
+          xTo((e.clientX - r.left - r.width / 2) * 0.25);
+          yTo((e.clientY - r.top - r.height / 2) * 0.35);
+        });
+      }
+      btn.addEventListener("pointerleave", function () {
+        if (magnetic) { xTo(0); yTo(0); }
+        gsap.to(btn, { scale: 1, duration: 0.6, ease: "elastic.out(1, 0.45)" });
+      });
+      btn.addEventListener("pointerdown", function (e) {
+        gsap.to(btn, { scale: 0.93, duration: 0.12, ease: "power2.out" });
+        var r = btn.getBoundingClientRect();
+        var ring = document.createElement("span");
+        ring.className = "ripple";
+        ring.setAttribute("aria-hidden", "true");
+        btn.appendChild(ring);
+        var size = Math.max(r.width, r.height) * 2.2;
+        gsap.fromTo(ring,
+          { width: size, height: size, x: e.clientX - r.left - size / 2, y: e.clientY - r.top - size / 2, scale: 0, opacity: 0.35 },
+          { scale: 1, opacity: 0, duration: 0.7, ease: "power2.out", onComplete: function () { ring.remove(); } });
+      });
+      btn.addEventListener("pointerup", function () {
+        gsap.to(btn, { scale: fine ? 1.05 : 1, duration: 0.7, ease: "elastic.out(1, 0.35)" });
+      });
+    });
+
+    // the language label flips over as it changes
+    var lang = $(".lang");
+    if (lang) {
+      lang.addEventListener("click", function () {
+        gsap.fromTo(lang.children, { rotationX: -90, autoAlpha: 0 },
+          { rotationX: 0, autoAlpha: 1, duration: 0.5, ease: "back.out(2)", transformPerspective: 200 });
+      });
+    }
+
+    // 8. FAQ: the answer opens and closes smoothly instead of snapping
+    all(".faq details").forEach(function (d) {
       var s = d.querySelector("summary");
       var body = d.querySelector("summary + p");
       if (!s || !body) return;
-      var anim = null;
       s.addEventListener("click", function (e) {
         e.preventDefault();
-        if (anim) anim.cancel();
-        var opening = !d.open || d.classList.contains("closing");
-        if (opening) {
+        gsap.killTweensOf(body);
+        if (!d.open || d.classList.contains("closing")) {
           d.classList.remove("closing");
           d.open = true;
-          var h = body.scrollHeight;
-          anim = body.animate(
-            [{ height: "0px", opacity: 0, marginTop: "0px" }, { height: h + "px", opacity: 1, marginTop: "10px" }],
-            { duration: 420, easing: "cubic-bezier(.16,1,.3,1)" });
+          gsap.fromTo(body, { height: 0, autoAlpha: 0, marginTop: 0 }, {
+            height: "auto", autoAlpha: 1, marginTop: 10, duration: 0.5, ease: "expo.out", clearProps: "all"
+          });
         } else {
           d.classList.add("closing");
-          anim = body.animate(
-            [{ height: body.offsetHeight + "px", opacity: 1, marginTop: "10px" }, { height: "0px", opacity: 0, marginTop: "0px" }],
-            { duration: 300, easing: "cubic-bezier(.4,0,.2,1)" });
-          anim.onfinish = function () { d.open = false; d.classList.remove("closing"); };
+          gsap.to(body, {
+            height: 0, autoAlpha: 0, marginTop: 0, duration: 0.3, ease: "power2.inOut",
+            onComplete: function () { d.open = false; d.classList.remove("closing"); gsap.set(body, { clearProps: "all" }); }
+          });
         }
-        anim.addEventListener("finish", function () { anim = null; });
       });
     });
 
-    // 5. app icon tilts toward the pointer (mouse / trackpad only)
-    var icon = document.querySelector(".hero .icon");
-    if (icon && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    // 9. the app icon tilts toward the pointer (after its intro, mouse / trackpad only)
+    function tilt(icon) {
+      if (!icon || !fine) return;
+      gsap.set(icon, { transformPerspective: 600 });
+      var rx = gsap.quickTo(icon, "rotationX", { duration: 0.4, ease: "power3" });
+      var ry = gsap.quickTo(icon, "rotationY", { duration: 0.4, ease: "power3" });
       icon.addEventListener("pointermove", function (e) {
         var r = icon.getBoundingClientRect();
-        var x = (e.clientX - r.left) / r.width - 0.5;
-        var y = (e.clientY - r.top) / r.height - 0.5;
-        icon.style.transform = "perspective(600px) rotateX(" + (-y * 18) + "deg) rotateY(" + (x * 18) + "deg) scale(1.06)";
+        rx(-((e.clientY - r.top) / r.height - 0.5) * 18);
+        ry(((e.clientX - r.left) / r.width - 0.5) * 18);
+        gsap.to(icon, { scale: 1.06, duration: 0.4, ease: "power3.out", overwrite: "auto" });
       });
-      icon.addEventListener("pointerleave", function () { icon.style.transform = ""; });
+      icon.addEventListener("pointerleave", function () {
+        rx(0); ry(0);
+        gsap.to(icon, { scale: 1, duration: 0.8, ease: "elastic.out(1, 0.4)", overwrite: "auto" });
+      });
     }
+
+    // the page reflows when the language changes; measure the scroll positions again
+    window.addEventListener("langchange", function () { ST.refresh(); });
   });
 })();
