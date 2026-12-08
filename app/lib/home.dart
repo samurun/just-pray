@@ -43,6 +43,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    widget.state.setAlertFormat(S.of(context), use24h: MediaQuery.alwaysUse24HourFormatOf(context));
+  }
+
+  @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _tick.cancel();

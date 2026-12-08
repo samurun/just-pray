@@ -80,18 +80,21 @@ class _SettingsSheet extends StatelessWidget {
   }
 
   List<Widget> _content(BuildContext context, S s) => [
-    if (AppState.alertsAvailable) ...[
-      _Heading(s.notifications),
-      _Row(label: s.prayerAlerts, trailing: _switch(state.notify, (on) => state.notify = on)),
-      if (state.notify)
-        for (final i in AppState.alertPrayers)
-          _Row(
-            label: s.prayerShort[i],
-            dot: kPrayerColors[i],
-            trailing: _switch(state.notifyFor(i), (on) => state.setNotifyFor(i, on)),
-          ),
-      _Note(s.alertsFooter(AppState.alertDaysAhead)),
-    ],
+    _Heading(s.notifications),
+    _Row(
+      label: s.prayerAlerts,
+      trailing: _switch(state.notify, (on) async {
+        if (!await state.setNotify(on) && context.mounted) _notificationsOff(context, s);
+      }),
+    ),
+    if (state.notify)
+      for (final i in AppState.alertPrayers)
+        _Row(
+          label: s.prayerShort[i],
+          dot: kPrayerColors[i],
+          trailing: _switch(state.notifyFor(i), (on) => state.setNotifyFor(i, on)),
+        ),
+    _Note(s.alertsFooter(AppState.alertDaysAhead)),
     _Heading(s.method),
     for (final m in CalcMethod.values)
       _Row(
@@ -152,6 +155,27 @@ class _SettingsSheet extends StatelessWidget {
       ),
     _Note(s.disclaimer),
   ];
+
+  /// The phone refused notifications (perhaps long ago, so with no prompt this time):
+  /// say why the switch stayed off, and offer the Settings page that can allow them.
+  void _notificationsOff(BuildContext context, S s) => showCupertinoDialog<void>(
+    context: context,
+    builder: (dialog) => CupertinoAlertDialog(
+      title: Text(s.notificationsOffTitle),
+      content: Text(s.notificationsOffBody),
+      actions: [
+        CupertinoDialogAction(onPressed: () => Navigator.of(dialog).pop(), child: Text(s.cancel)),
+        CupertinoDialogAction(
+          isDefaultAction: true,
+          onPressed: () {
+            Navigator.of(dialog).pop();
+            state.openAppSettings();
+          },
+          child: Text(s.openSettings),
+        ),
+      ],
+    ),
+  );
 
   Widget _switch(bool value, ValueChanged<bool> onChanged) => CupertinoSwitch(
     value: value,
