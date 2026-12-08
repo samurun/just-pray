@@ -6,6 +6,8 @@ import 'package:flutter_compass/flutter_compass.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'l10n.dart';
+import 'prayer_alerts.dart';
 import 'prayer_calc.dart';
 import 'provinces.dart';
 import 'widget_sync.dart';
@@ -18,10 +20,6 @@ class AppState extends ChangeNotifier {
   /// Prayers that can have an alert (sunrise has none), as in the Swift app.
   static const alertPrayers = [0, 2, 3, 4, 5];
   static const alertDaysAhead = 12;
-
-  /// Off until scheduling is ported from the Swift app; until then settings don't offer alerts
-  /// they can't deliver. The saved notify / notify_N values are kept for when it lands.
-  static const alertsAvailable = false;
 
   // Same keys as the Swift app's UserDefaults, read without Flutter's "flutter." prefix,
   // so settings and the last location carry over when the app is updated.
@@ -52,6 +50,7 @@ class AppState extends ChangeNotifier {
   set method(CalcMethod m) {
     _prefs.setString('method', m.name);
     _syncWidget();
+    _scheduleAlerts();
     notifyListeners();
   }
 
@@ -59,19 +58,91 @@ class AppState extends ChangeNotifier {
   set madhab(AsrMadhab m) {
     _prefs.setString('madhab', m.name);
     _syncWidget();
+    _scheduleAlerts();
     notifyListeners();
   }
 
   bool get notify => _prefs.getBool('notify') ?? false;
-  set notify(bool on) {
-    _prefs.setBool('notify', on);
+
+  /// Switches alerts on (after asking for permission) or off. False when the phone won't allow
+  /// notifications, so alerts stay off: once refused, iOS doesn't ask again, only Settings can.
+  Future<bool> setNotify(bool on) async {
+    final allowed = !on || await PrayerAlerts.requestPermission();
+    _prefs.setBool('notify', on && allowed);
+    _scheduleAlerts();
     notifyListeners();
+    return allowed;
   }
 
   bool notifyFor(int prayer) => _prefs.getBool('notify_$prayer') ?? true;
   void setNotifyFor(int prayer, bool on) {
     _prefs.setBool('notify_$prayer', on);
+    _scheduleAlerts();
     notifyListeners();
+  }
+
+  S _alertText = S.forLanguage('en');
+  bool _alert24h = false;
+
+  /// The app's language and the phone's 12/24-hour setting, for the alerts' text.
+  void setAlertFormat(S text, {required bool use24h}) {
+    if (text.th == _alertText.th && use24h == _alert24h) return;
+    _alertText = text;
+    _alert24h = use24h;
+    _scheduleAlerts();
+  }
+
+  bool _alertsQueued = false;
+  String? _alertsSetFor;
+
+  /// Sets the alerts again once the current burst of changes is done (start() and the language
+  /// arriving on launch, say), so they're set once. Skipped when nothing they depend on has
+  /// changed since the last time today; [renew] sets them regardless.
+  void _scheduleAlerts({bool renew = false}) {
+    if (renew) _alertsSetFor = null;
+    if (_alertsQueued) return;
+    _alertsQueued = true;
+    scheduleMicrotask(() {
+      _alertsQueued = false;
+      final c = coordinate;
+      final now = DateTime.now();
+      final prayers = notify
+          ? [
+              for (final i in alertPrayers)
+                if (notifyFor(i)) i,
+            ]
+          : const <int>[];
+      final key = [
+        c?.lat,
+        c?.lng,
+        method,
+        madhab,
+        prayers,
+        _alertText.th,
+        _alert24h,
+        now.year,
+        now.month,
+        now.day,
+      ].join('|');
+      if (key == _alertsSetFor) return;
+      _alertsSetFor = key;
+      PrayerAlerts.replace(
+        c == null || prayers.isEmpty
+            ? const []
+            : PrayerAlerts.plan(
+                lat: c.lat,
+                lng: c.lng,
+                method: method,
+                madhab: madhab,
+                prayers: prayers,
+                days: alertDaysAhead,
+                text: _alertText,
+                use24h: _alert24h,
+                now: now,
+              ),
+        text: _alertText,
+      );
+    });
   }
 
   /// Last known GPS position; kept so the app works before GPS gets a fix.
@@ -125,8 +196,10 @@ class AppState extends ChangeNotifier {
   /// every resume), so a permission granted in Settings or GPS switched back on is picked up.
   /// Asks for permission only the first time, so returning from the dialog can't loop it.
   Future<void> start() async {
-    // On every launch and resume, so the Android widget's days of times stay current.
+    // On every launch and resume, so the Android widget's days of times stay current
+    // and the alerts reach a full [alertDaysAhead] days ahead again.
     _syncWidget();
+    _scheduleAlerts(renew: true);
     _compassSub ??= FlutterCompass.events?.listen((e) {
       final h = e.heading;
       if (h == null) return;
@@ -159,6 +232,7 @@ class AppState extends ChangeNotifier {
           _prefs.setDouble('lat', pos.latitude);
           _prefs.setDouble('lng', pos.longitude);
           _syncWidget();
+          _scheduleAlerts();
           _setProblem(null);
           notifyListeners();
         },
@@ -186,6 +260,9 @@ class AppState extends ChangeNotifier {
     locationProblem = p;
     notifyListeners();
   }
+
+  /// Opens this app's page in the phone's Settings (where notifications are allowed).
+  Future<bool> openAppSettings() => Geolocator.openAppSettings();
 
   /// Opens the settings page that fixes [locationProblem].
   Future<bool> openFix() =>

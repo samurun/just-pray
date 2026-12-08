@@ -12,6 +12,9 @@ class S {
 
   static S of(BuildContext context) => S._(Localizations.localeOf(context).languageCode == 'th');
 
+  /// For text made outside the widget tree, such as alerts: Thai for 'th', English otherwise.
+  static S forLanguage(String code) => S._(code == 'th');
+
   String get locale => th ? 'th' : 'en';
   String _(String thai, String en) => th ? thai : en;
 
@@ -80,6 +83,17 @@ class S {
     'แจ้งเตือนทำงานแม้ปิดแอปและไม่มีเน็ต ตั้งไว้ล่วงหน้า $days วัน และต่ออายุทุกครั้งที่เปิดแอป',
     "Alerts work even when the app is closed and offline. They're scheduled $days days ahead and renewed each time you open the app.",
   );
+  String get notificationsOffTitle => _('การแจ้งเตือนถูกปิดอยู่', 'Notifications Are Off');
+  String get notificationsOffBody => _(
+    'อนุญาตการแจ้งเตือนของ Just Pray ในการตั้งค่า เพื่อรับการแจ้งเตือนเวลาละหมาด',
+    'Allow notifications for Just Pray in Settings to get prayer alerts.',
+  );
+  String get cancel => _('ยกเลิก', 'Cancel');
+
+  // alert text, as the Swift app's
+  String alertTitle(int prayer) => _('ถึงเวลาละหมาด${prayerShort[prayer]}', 'Time for ${prayerShort[prayer]}');
+  String alertBody(DateTime at, {bool use24h = false}) =>
+      _('เวลา ${time(at, use24h: use24h)} น.', 'At ${time(at, use24h: use24h)}');
   String get methodFooter =>
       _('เลือกให้ตรงกับตารางเวลาของมัสยิดในพื้นที่', 'Choose the method your local mosque uses.');
   String get asrTime => _('เวลาอัศริ', 'Asr Time');
