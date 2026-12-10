@@ -4,6 +4,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:just_pray/app_state.dart';
 
 void main() {
+  test('search matches Thai and English names, ignoring case and spaces', () {
+    expect(Province.search('', thai: true).length, 77);
+    expect(Province.search('CHONBURI', thai: false).single.en, 'Chon Buri');
+    expect(Province.search('เชียง', thai: true).map((p) => p.en), ['Chiang Rai', 'Chiang Mai']);
+    expect(Province.search('xyz', thai: true), isEmpty);
+    expect(Province.all.map((p) => p.id).toSet().length, 77);
+  });
+
   test('77 provinces, unique names, all inside Thailand', () {
     expect(Province.all, hasLength(77));
     expect(Province.all.map((p) => p.th).toSet(), hasLength(77));

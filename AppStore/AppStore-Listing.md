@@ -12,7 +12,7 @@
 | หมวดหมู่รอง (Secondary Category) | Reference |
 | เรตอายุ (Age Rating) | 4+ (ตอบ "None" ทุกข้อ) |
 | ราคา | ฟรี |
-| Bundle ID | `com.justpray.app` (วิดเจ็ต `com.justpray.app.widget`, App Group `group.com.justpray.app`) ← ขึ้น App Store แล้วจะเปลี่ยนไม่ได้ |
+| Bundle ID | `com.samurun.timetopray` (วิดเจ็ต `com.samurun.timetopray.widget`, App Group `group.com.samurun.timetopray`) ← ขึ้น App Store แล้วจะเปลี่ยนไม่ได้ |
 | Privacy Policy URL | `https://samurun.github.io/just-pray/privacy.html` (ไฟล์อยู่ที่ `docs/privacy.html`) |
 | Support URL | `https://samurun.github.io/just-pray/#support` |
 
@@ -22,7 +22,7 @@
 
 **ชื่อแอป (30):**
 ```
-Just Pray: เวลาละหมาดและกิบลัต
+Time to Pray: ละหมาดและกิบลัต
 ```
 
 **คำโปรย / Subtitle (30):**
@@ -86,7 +86,7 @@ Just Pray: เวลาละหมาดและกิบลัต
 
 **Name (30):**
 ```
-Just Pray: Salah Times & Qibla
+Time to Pray: Salah & Qibla
 ```
 
 **Subtitle (30):**
@@ -163,7 +163,7 @@ This app calculates Islamic prayer times and the Qibla direction entirely on-dev
 
 Location permission is used only to compute times and Qibla for the user's position. Notifications are optional local notifications at prayer times.
 
-The Qibla compass needs a physical device (the Simulator has no magnetometer). The Home Screen widget is available under "Just Pray" in the widget gallery.
+The Qibla compass needs a physical device (the Simulator has no magnetometer). The Home Screen widget is available under "Time to Pray" in the widget gallery.
 ```
 
 ---
@@ -184,7 +184,7 @@ The Qibla compass needs a physical device (the Simulator has no magnetometer). T
 
 - [ ] สมัคร Apple Developer Program และได้รับอนุมัติแล้ว
 - [ ] เลือก Team ใหม่ (ที่เป็นแบบเสียเงิน) ใน Xcode → Signing & Capabilities ทั้งเป้าหมาย JustPray และ JustPrayWidget
-- [ ] ถ้า `com.justpray.app` ถูกคนอื่นจองไปแล้ว (Xcode จะแจ้งตอน Signing) ให้เปลี่ยนเป็นชื่ออื่น พร้อมแก้ App Group ใน `SharedStore.swift` และไฟล์ `.entitlements` ทั้งสองไฟล์ให้ตรงกัน
+- [ ] ถ้า `com.samurun.timetopray` ถูกคนอื่นจองไปแล้ว (Xcode จะแจ้งตอน Signing) ให้เปลี่ยนเป็นชื่ออื่น พร้อมแก้ App Group ใน `SharedStore.swift` และไฟล์ `.entitlements` ทั้งสองไฟล์ให้ตรงกัน
 - [ ] เปิด GitHub Pages ให้ใช้งานได้ แล้วลองเปิดลิงก์ Privacy Policy และ Support ดูว่าเข้าได้
 - [ ] สร้างแอปใน App Store Connect แล้วใส่ข้อมูลจากไฟล์นี้
 - [ ] Xcode: เลือกปลายทาง "Any iOS Device" → Product → Archive → Distribute App → App Store Connect

@@ -47,6 +47,10 @@ class PrayerTimes {
   /// Six instants in UTC, in [Prayer] order. Call `toLocal()` to display.
   final List<DateTime> list;
 
+  /// These times moved by [minutes] each (six, in [Prayer] order), to match the local mosque.
+  PrayerTimes adjusted(List<int> minutes) =>
+      PrayerTimes([for (final (i, t) in list.indexed) t.add(Duration(minutes: minutes[i]))]);
+
   DateTime operator [](Prayer p) => list[p.index];
   DateTime get fajr => list[0];
   DateTime get sunrise => list[1];

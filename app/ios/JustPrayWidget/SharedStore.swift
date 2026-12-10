@@ -2,7 +2,7 @@ import Foundation
 
 /// ข้อมูลที่แอปกับวิดเจ็ตใช้ร่วมกัน ผ่าน App Group (อยู่ในเครื่องเท่านั้น)
 enum SharedStore {
-    static let groupID = "group.com.justpray.app"
+    static let groupID = "group.com.samurun.timetopray"
     static let defaults = UserDefaults(suiteName: groupID) ?? .standard
 
     struct Config {
@@ -10,6 +10,8 @@ enum SharedStore {
         var longitude: Double
         var method: CalcMethod
         var madhab: AsrMadhab
+        /// นาทีที่เลื่อนของแต่ละเวลา (6 ค่า; ว่าง = ไม่ได้ปรับ)
+        var adjust: [Int] = []
     }
 
     static func save(_ c: Config) {
@@ -24,6 +26,7 @@ enum SharedStore {
         return Config(latitude: defaults.double(forKey: "lat"),
                       longitude: defaults.double(forKey: "lng"),
                       method: CalcMethod(rawValue: defaults.string(forKey: "method") ?? "") ?? .mwl,
-                      madhab: AsrMadhab(rawValue: defaults.string(forKey: "madhab") ?? "") ?? .shafii)
+                      madhab: AsrMadhab(rawValue: defaults.string(forKey: "madhab") ?? "") ?? .shafii,
+                      adjust: defaults.array(forKey: "adjust") as? [Int] ?? [])
     }
 }

@@ -7,17 +7,25 @@ import 'package:just_pray/prayer_calc.dart';
 void main() {
   setUpAll(() => initializeDateFormatting());
 
-  List<PlannedAlert> plan({Iterable<int> prayers = const [0, 2, 3, 4, 5], DateTime? now, String lang = 'th'}) =>
-      PrayerAlerts.plan(
-        lat: 6.5411,
-        lng: 101.2804,
-        method: CalcMethod.values.first,
-        madhab: AsrMadhab.shafii,
-        prayers: prayers,
-        days: 12,
-        text: S.forLanguage(lang),
-        now: now ?? DateTime(2026, 12, 8, 0, 1),
-      );
+  List<PlannedAlert> plan({
+    Iterable<int> prayers = const [0, 2, 3, 4, 5],
+    DateTime? now,
+    String lang = 'th',
+    int days = 12,
+    int remind = 0,
+    List<int> adjust = const [0, 0, 0, 0, 0, 0],
+  }) => PrayerAlerts.plan(
+    lat: 6.5411,
+    lng: 101.2804,
+    method: CalcMethod.values.first,
+    madhab: AsrMadhab.shafii,
+    prayers: prayers,
+    days: days,
+    remind: remind,
+    adjust: adjust,
+    text: S.forLanguage(lang),
+    now: now ?? DateTime(2026, 12, 8, 0, 1),
+  );
 
   test('12 days of 5 prayers fit under the 64 pending alerts iOS keeps', () {
     final a = plan();
@@ -53,8 +61,31 @@ void main() {
     expect(plan().every((e) => e.at.second == 0 && e.at.millisecond == 0), isTrue);
   });
 
+  test('early reminders: one before each alert, under the iOS limit at 6 days', () {
+    final a = plan(days: 6, remind: 10);
+    expect(a.length, 60);
+    expect(a.map((e) => e.id).toSet().length, 60);
+    for (var i = 0; i < a.length; i += 2) {
+      expect(a[i + 1].at.difference(a[i].at), const Duration(minutes: 10));
+      expect(a[i].body, a[i + 1].body); // both give the prayer's own time
+    }
+    expect(plan(prayers: [4], remind: 10, lang: 'en').first.title, 'Maghrib in 10 minutes');
+    expect(plan(prayers: [4], remind: 10).first.title, 'อีก 10 นาที ถึงเวลามัฆริบ');
+  });
+
+  test('a reminder already past is left out, its prayer kept', () {
+    final at = plan(prayers: [4]).first.at;
+    final a = plan(prayers: [4], remind: 10, now: at.subtract(const Duration(minutes: 5)));
+    expect(a.first.at, at);
+  });
+
+  test('adjusted times move the alerts', () {
+    final moved = plan(prayers: [4], adjust: [0, 0, 0, 0, 3, 0]).first.at;
+    expect(moved.difference(plan(prayers: [4]).first.at), const Duration(minutes: 3));
+  });
+
   test('alerts are in time order', () {
-    final a = plan();
+    final a = plan(remind: 15);
     for (var i = 1; i < a.length; i++) {
       expect(a[i].at.isAfter(a[i - 1].at), isTrue);
     }

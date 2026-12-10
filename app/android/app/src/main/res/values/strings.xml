@@ -4,7 +4,7 @@
     <string name="widget_description">The next prayer with a countdown</string>
     <string name="next">Next</string>
     <string name="in_time">in</string>
-    <string name="open_app">Open Just Pray to find your location</string>
+    <string name="open_app">Open Time to Pray to find your location</string>
     <string name="next_prayer_is">Next prayer: %1$s</string>
     <string name="fajr">Fajr</string>
     <string name="sunrise">Sunrise</string>

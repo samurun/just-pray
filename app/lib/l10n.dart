@@ -29,15 +29,16 @@ class S {
   // times
   String get next => _('ถัดไป', 'Next');
   String get findingLocation => _('กำลังหาตำแหน่ง', 'Finding your location');
+  String get noLocation => _('ยังไม่ทราบตำแหน่ง', 'No location yet');
   String get gpsNoInternet =>
       _('แอปใช้ GPS ในเครื่อง ไม่ต้องใช้อินเทอร์เน็ต', "Uses your phone's GPS. No internet needed.");
   String get locationDenied => _(
-    'แอปต้องใช้ตำแหน่งเพื่อคำนวณเวลาละหมาด เปิดสิทธิ์ตำแหน่งได้ในการตั้งค่า',
-    'Prayer times need your location. Allow location access in Settings.',
+    'เปิดสิทธิ์ตำแหน่งในการตั้งค่า หรือเลือกจังหวัดเอง เพื่อดูเวลาละหมาด',
+    'Allow location access in Settings, or choose a province, to see prayer times.',
   );
   String get locationOff => _(
-    'บริการตำแหน่งปิดอยู่ เปิดบริการตำแหน่งเพื่อคำนวณเวลาละหมาด',
-    'Location services are off. Turn them on to calculate prayer times.',
+    'บริการตำแหน่งปิดอยู่ เปิดบริการตำแหน่ง หรือเลือกจังหวัดเอง เพื่อดูเวลาละหมาด',
+    'Location services are off. Turn them on, or choose a province, to see prayer times.',
   );
   String get openSettings => _('เปิดการตั้งค่า', 'Open Settings');
   String get coordinates => _('พิกัด', 'Coordinates');
@@ -85,8 +86,8 @@ class S {
   );
   String get notificationsOffTitle => _('การแจ้งเตือนถูกปิดอยู่', 'Notifications Are Off');
   String get notificationsOffBody => _(
-    'อนุญาตการแจ้งเตือนของ Just Pray ในการตั้งค่า เพื่อรับการแจ้งเตือนเวลาละหมาด',
-    'Allow notifications for Just Pray in Settings to get prayer alerts.',
+    'อนุญาตการแจ้งเตือนของ Time to Pray ในการตั้งค่า เพื่อรับการแจ้งเตือนเวลาละหมาด',
+    'Allow notifications for Time to Pray in Settings to get prayer alerts.',
   );
   String get cancel => _('ยกเลิก', 'Cancel');
 
@@ -94,6 +95,40 @@ class S {
   String alertTitle(int prayer) => _('ถึงเวลาละหมาด${prayerShort[prayer]}', 'Time for ${prayerShort[prayer]}');
   String alertBody(DateTime at, {bool use24h = false}) =>
       _('เวลา ${time(at, use24h: use24h)} น.', 'At ${time(at, use24h: use24h)}');
+  String reminderTitle(int prayer, int minutes) =>
+      _('อีก $minutes นาที ถึงเวลา${prayerShort[prayer]}', '${prayerShort[prayer]} in $minutes minutes');
+
+  // settings sub-pages
+  String get back => _('ย้อนกลับ', 'Back');
+  String get off => _('ปิด', 'Off');
+  String minutes(int m) => _('$m นาที', '$m min');
+  String alertsOn(int prayers) => _('เปิด · $prayers เวลา', prayers == 1 ? 'On · 1 prayer' : 'On · $prayers prayers');
+  String get earlyReminder => _('เตือนล่วงหน้า', 'Early Reminder');
+  String get earlyReminderFooter => _(
+    'เตือนเพิ่มอีกครั้งก่อนถึงเวลาละหมาด ให้มีเวลาเตรียมตัว',
+    'An extra alert before each prayer, so you have time to get ready.',
+  );
+  String get location => _('ตำแหน่ง', 'Location');
+  String get chooseProvince => _('เลือกจังหวัดเอง', 'Choose a Province');
+  String get automatic => _('อัตโนมัติ', 'Automatic');
+  String get automaticDetail => _('ตามตำแหน่งของเครื่อง', "Follows your phone's location");
+  String automaticIn(String? place) => place == null ? automatic : '$automatic · $place';
+  String get searchProvince => _('ค้นหาจังหวัด', 'Search provinces');
+  String get noProvince => _('ไม่พบจังหวัดนี้', 'No province found');
+  String get adjustTimes => _('ปรับเวลา', 'Adjust Times');
+  String get adjustFooter => _(
+    'เลื่อนเวลาให้ตรงกับมัสยิดใกล้บ้าน มีผลกับหน้าหลัก วิดเจ็ต และการแจ้งเตือน',
+    'Move times to match your local mosque. This changes the home screen, widget and alerts.',
+  );
+  String get notAdjusted => _('ไม่ได้ปรับ', 'Not adjusted');
+  String adjustedCount(int n) => _('ปรับ $n เวลา', '$n adjusted');
+
+  /// A time adjustment, e.g. "+2 min"; a real minus sign keeps the width steady.
+  String signedMinutes(int m) => m == 0 ? minutes(0) : '${m > 0 ? '+' : '−'}${minutes(m.abs())}';
+  String earlier(int prayer) => _('${prayerShort[prayer]} เร็วขึ้น 1 นาที', '${prayerShort[prayer]} 1 minute earlier');
+  String later(int prayer) => _('${prayerShort[prayer]} ช้าลง 1 นาที', '${prayerShort[prayer]} 1 minute later');
+  String get resetAdjust => _('คืนค่าเวลาทั้งหมด', 'Reset All');
+
   String get methodFooter =>
       _('เลือกให้ตรงกับตารางเวลาของมัสยิดในพื้นที่', 'Choose the method your local mosque uses.');
   String get asrTime => _('เวลาอัศริ', 'Asr Time');

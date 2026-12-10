@@ -35,7 +35,9 @@ struct Provider: TimelineProvider {
         }
         func times(_ d: Date) -> [Date] {
             PrayerCalc.times(date: d, latitude: c.latitude, longitude: c.longitude,
-                             method: c.method, madhab: c.madhab).list.map(\.time)
+                             method: c.method, madhab: c.madhab).list.enumerated().map { i, p in
+                p.time.addingTimeInterval(c.adjust.indices.contains(i) ? Double(c.adjust[i]) * 60 : 0)
+            }
         }
         var result: [PrayerEntry] = []
         var cursor = start

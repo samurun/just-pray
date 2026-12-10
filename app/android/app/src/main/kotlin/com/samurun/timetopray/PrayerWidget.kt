@@ -1,4 +1,4 @@
-package com.justpray.app
+package com.samurun.timetopray
 
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -45,7 +45,7 @@ class PrayerWidget : AppWidgetProvider() {
         private val rowName = listOf(R.id.name0, 0, R.id.name2, R.id.name3, R.id.name4, R.id.name5)
         private val rowTime = listOf(R.id.time0, 0, R.id.time2, R.id.time3, R.id.time4, R.id.time5)
 
-        /** Redraws every Just Pray widget, after the app saved new times or the clock changed. */
+        /** Redraws every Time to Pray widget, after the app saved new times or the clock changed. */
         fun updateAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, PrayerWidget::class.java))

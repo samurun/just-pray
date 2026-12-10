@@ -14,7 +14,7 @@ plugins {
 }
 
 android {
-    namespace = "com.justpray.app"
+    namespace = "com.samurun.timetopray"
     // flutter_local_notifications needs API 37 to compile against (it still runs on older phones).
     compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
@@ -28,7 +28,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.justpray.app"
+        applicationId = "com.samurun.timetopray"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

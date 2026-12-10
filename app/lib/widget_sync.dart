@@ -19,9 +19,16 @@ class WidgetSync {
     required CalcMethod method,
     required AsrMadhab madhab,
     required TargetPlatform platform,
+    List<int> adjust = const [0, 0, 0, 0, 0, 0],
     DateTime? now,
   }) {
-    final args = <String, Object>{'lat': lat, 'lng': lng, 'method': method.legacyRaw, 'madhab': madhab.legacyRaw};
+    final args = <String, Object>{
+      'lat': lat,
+      'lng': lng,
+      'method': method.legacyRaw,
+      'madhab': madhab.legacyRaw,
+      'adjust': adjust,
+    };
     if (platform == TargetPlatform.android) {
       final n = now ?? DateTime.now();
       args['days'] = [
@@ -33,7 +40,7 @@ class WidgetSync {
               longitude: lng,
               method: method,
               madhab: madhab,
-            ).list)
+            ).adjusted(adjust).list)
               t.millisecondsSinceEpoch,
           ],
       ];
@@ -46,13 +53,14 @@ class WidgetSync {
     required double lng,
     required CalcMethod method,
     required AsrMadhab madhab,
+    required List<int> adjust,
   }) async {
     final platform = defaultTargetPlatform;
     if (kIsWeb || (platform != TargetPlatform.iOS && platform != TargetPlatform.android)) return;
     try {
       await _channel.invokeMethod<void>(
         'save',
-        arguments(lat: lat, lng: lng, method: method, madhab: madhab, platform: platform),
+        arguments(lat: lat, lng: lng, method: method, madhab: madhab, adjust: adjust, platform: platform),
       );
     } on Exception catch (e) {
       // No widget side (tests, other platforms): the app works the same without it.

@@ -19,7 +19,15 @@ class AppState extends ChangeNotifier {
 
   /// Prayers that can have an alert (sunrise has none), as in the Swift app.
   static const alertPrayers = [0, 2, 3, 4, 5];
-  static const alertDaysAhead = 12;
+
+  /// Choices for the early reminder, in minutes before the prayer (0 is off).
+  static const reminderChoices = [0, 5, 10, 15];
+
+  /// The furthest a prayer's time can be moved either way, in minutes.
+  static const maxAdjust = 30;
+
+  /// How far ahead alerts are set. iOS keeps at most 64, so early reminders halve it there.
+  int get alertDaysAhead => reminder > 0 && defaultTargetPlatform == TargetPlatform.iOS ? 6 : 12;
 
   // Same keys as the Swift app's UserDefaults, read without Flutter's "flutter." prefix,
   // so settings and the last location carry over when the app is updated.
@@ -29,12 +37,20 @@ class AppState extends ChangeNotifier {
     'notify',
     'lat',
     'lng',
+    'province',
     'notify_0',
     'notify_1',
     'notify_2',
     'notify_3',
     'notify_4',
     'notify_5',
+    'remind',
+    'adjust_0',
+    'adjust_1',
+    'adjust_2',
+    'adjust_3',
+    'adjust_4',
+    'adjust_5',
   };
 
   static Future<AppState> load() async {
@@ -81,6 +97,42 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Minutes before each prayer to send an early reminder; 0 for none.
+  int get reminder => _prefs.getInt('remind') ?? 0;
+  set reminder(int minutes) {
+    _prefs.setInt('remind', minutes);
+    _scheduleAlerts();
+    notifyListeners();
+  }
+
+  /// Minutes [prayer]'s time is moved by, to match the local mosque.
+  int adjustFor(int prayer) => _prefs.getInt('adjust_$prayer') ?? 0;
+  List<int> get adjustments => [for (var i = 0; i < 6; i++) adjustFor(i)];
+  void setAdjust(int prayer, int minutes) => _setAdjust({prayer: minutes});
+  void resetAdjust() => _setAdjust({for (final i in alertPrayers) i: 0});
+
+  void _setAdjust(Map<int, int> minutes) {
+    for (final MapEntry(:key, :value) in minutes.entries) {
+      _prefs.setInt('adjust_$key', value.clamp(-maxAdjust, maxAdjust));
+    }
+    _syncWidget();
+    _scheduleAlerts();
+    notifyListeners();
+  }
+
+  /// The prayer times on [date]'s day, with the user's settings; null before there's a location.
+  PrayerTimes? timesOn(DateTime date) {
+    final c = coordinate;
+    if (c == null) return null;
+    return PrayerCalc.times(
+      date,
+      latitude: c.lat,
+      longitude: c.lng,
+      method: method,
+      madhab: madhab,
+    ).adjusted(adjustments);
+  }
+
   S _alertText = S.forLanguage('en');
   bool _alert24h = false;
 
@@ -118,6 +170,8 @@ class AppState extends ChangeNotifier {
         method,
         madhab,
         prayers,
+        adjustments,
+        reminder,
         _alertText.th,
         _alert24h,
         now.year,
@@ -136,6 +190,8 @@ class AppState extends ChangeNotifier {
                 madhab: madhab,
                 prayers: prayers,
                 days: alertDaysAhead,
+                adjust: adjustments,
+                remind: reminder,
                 text: _alertText,
                 use24h: _alert24h,
                 now: now,
@@ -151,8 +207,26 @@ class AppState extends ChangeNotifier {
     return lat == null || lng == null ? null : (lat: lat, lng: lng);
   }
 
-  /// The Thai province the phone is in (by the nearest provincial seat), or null outside Thailand.
+  /// The province picked by hand, or null to follow the phone's location.
+  Province? get chosenProvince => Province.byId(_prefs.getString('province'));
+  set chosenProvince(Province? p) {
+    if (p == null) {
+      _prefs.remove('province');
+      _asked = false; // back to the phone's location: worth asking for permission again
+      start();
+    } else {
+      _prefs.setString('province', p.id);
+    }
+    _syncWidget();
+    _scheduleAlerts();
+    notifyListeners();
+  }
+
+  /// The Thai province times are for: the one picked by hand, else the one the phone is in (by
+  /// the nearest provincial seat), or null outside Thailand.
   Province? get province {
+    final chosen = chosenProvince;
+    if (chosen != null) return chosen;
     final g = gpsCoordinate;
     return g == null ? null : Province.nearest(g.lat, g.lng);
   }
@@ -163,6 +237,11 @@ class AppState extends ChangeNotifier {
     final p = province;
     return p != null ? (lat: p.lat, lng: p.lng) : gpsCoordinate;
   }
+
+  /// Where the Qibla points from: the phone itself, or the picked province when the phone's
+  /// location isn't available (the last known one could be from somewhere else entirely).
+  ({double lat, double lng})? get qiblaCoordinate =>
+      chosenProvince != null && locationProblem != null ? coordinate : gpsCoordinate ?? coordinate;
 
   /// Why there is no fix yet, when there is a reason the user can act on.
   LocationProblem? locationProblem;
@@ -215,7 +294,8 @@ class AppState extends ChangeNotifier {
       _setProblem(null);
       if (!await Geolocator.isLocationServiceEnabled()) return _setProblem(LocationProblem.servicesOff);
       var p = await Geolocator.checkPermission();
-      if (p == LocationPermission.denied && !_asked) {
+      // with a province picked by hand the app works without it, so don't ask at every launch
+      if (p == LocationPermission.denied && !_asked && chosenProvince == null) {
         _asked = true;
         p = await Geolocator.requestPermission();
       }
@@ -252,7 +332,7 @@ class AppState extends ChangeNotifier {
   void _syncWidget() {
     final c = coordinate;
     if (c == null) return;
-    WidgetSync.push(lat: c.lat, lng: c.lng, method: method, madhab: madhab);
+    WidgetSync.push(lat: c.lat, lng: c.lng, method: method, madhab: madhab, adjust: adjustments);
   }
 
   void _setProblem(LocationProblem? p) {

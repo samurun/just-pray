@@ -4,7 +4,7 @@
     <string name="widget_description">แสดงเวลาละหมาดถัดไปพร้อมนับถอยหลัง</string>
     <string name="next">ถัดไป</string>
     <string name="in_time">อีก</string>
-    <string name="open_app">เปิด Just Pray เพื่อหาตำแหน่ง</string>
+    <string name="open_app">เปิด Time to Pray เพื่อหาตำแหน่ง</string>
     <string name="next_prayer_is">ละหมาดถัดไป %1$s</string>
     <string name="fajr">ซุบฮิ</string>
     <string name="sunrise">ชุรูก</string>

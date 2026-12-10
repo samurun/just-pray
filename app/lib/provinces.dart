@@ -6,6 +6,29 @@ class Province {
   final String th, en;
   final double lat, lng;
 
+  /// Identifies the province in saved settings.
+  String get id => en;
+
+  static Province? byId(String? id) {
+    for (final p in all) {
+      if (p.id == id) return p;
+    }
+    return null;
+  }
+
+  /// Every province whose Thai or English name contains [query], in the language's order.
+  static List<Province> search(String query, {required bool thai}) {
+    String plain(String s) => s.toLowerCase().replaceAll(' ', '');
+    final q = plain(query);
+    final found = [
+      for (final p in all)
+        if (plain(p.th).contains(q) || plain(p.en).contains(q)) p,
+    ];
+    // [all] is already in Thai order, after Bangkok
+    if (!thai) found.sort((a, b) => a.en.compareTo(b.en));
+    return found;
+  }
+
   String name({required bool thai}) => thai ? th : en;
 
   /// Farthest a phone can be from a provincial seat and still count as in Thailand.
