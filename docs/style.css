@@ -222,7 +222,7 @@ html.motion :is(h2, .sub, .shots img, .grid .card, .compare .card, .compare li, 
 }
 html.motion .hero { will-change: transform, opacity; }
 
-/* the Just Pray card glows once when it appears */
+/* the Time to Pray card glows once when it appears */
 .compare .us.glow { animation: glow 1.6s var(--ease-out); }
 @keyframes glow {
   0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }

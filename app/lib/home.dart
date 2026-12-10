@@ -73,10 +73,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       listenable: widget.state,
       builder: (context, _) {
         final st = widget.state;
-        final c = st.coordinate;
-        final times = c == null
-            ? null
-            : PrayerCalc.times(_now, latitude: c.lat, longitude: c.lng, method: st.method, madhab: st.madhab);
+        final q = st.qiblaCoordinate;
+        final times = st.timesOn(_now);
         final sky = Sky.of(times == null ? Period.night : Sky.periodAt(_now, times));
         final delta = ((st.heading - _heading) % 360 + 540) % 360 - 180;
         _heading += delta;
@@ -95,10 +93,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             child: SafeArea(
               child: DefaultTextStyle(
                 style: const TextStyle(fontFamily: kFont, color: kInk, fontSize: 15, decoration: TextDecoration.none),
-                child: times == null || c == null
+                child: times == null || q == null
                     ? _finding(context)
-                    // the Qibla from where the phone really is; times from the province (see coordinate)
-                    : _body(context, sky, times, (st.gpsCoordinate ?? c).lat, (st.gpsCoordinate ?? c).lng),
+                    // the Qibla from where the phone really is; times from the province
+                    : _body(context, sky, times, q.lat, q.lng),
               ),
             ),
           ),
@@ -122,7 +120,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               color: kInkSoft,
             ),
             const SizedBox(height: 14),
-            Text(s.findingLocation, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700)),
+            Text(
+              problem == null ? s.findingLocation : s.noLocation,
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+            ),
             const SizedBox(height: 6),
             Text(
               switch (problem) {
@@ -146,6 +147,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 ),
               ),
             ],
+            const SizedBox(height: 12),
+            CupertinoButton(
+              onPressed: () => showProvinceSheet(context, widget.state, Sky.of(Period.night)),
+              child: Text(
+                s.chooseProvince,
+                style: const TextStyle(fontFamily: kFont, color: kInk, fontWeight: FontWeight.w700),
+              ),
+            ),
           ],
         ),
       ),
@@ -415,15 +424,7 @@ class _TimesCenter extends StatelessWidget {
     final use24h = MediaQuery.alwaysUse24HourFormatOf(context);
     final list = times.list;
     final nextIdx = const [0, 2, 3, 4, 5].where((i) => list[i].isAfter(now)).firstOrNull;
-    final next = nextIdx != null
-        ? list[nextIdx]
-        : PrayerCalc.times(
-            now.add(const Duration(days: 1)),
-            latitude: state.coordinate!.lat,
-            longitude: state.coordinate!.lng,
-            method: state.method,
-            madhab: state.madhab,
-          ).fajr;
+    final next = nextIdx != null ? list[nextIdx] : state.timesOn(now.add(const Duration(days: 1)))!.fajr;
     final name = s.prayerShort[nextIdx ?? 0];
     final countdown = s.countdown(next.difference(now));
     return Semantics(
@@ -558,7 +559,12 @@ class _ModeToggle extends StatelessWidget {
               const SizedBox(width: 6),
               AnimatedDefaultTextStyle(
                 duration: const Duration(milliseconds: 250),
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: mode == m ? sky.top : kInkSoft),
+                style: TextStyle(
+                  fontFamily: kFont,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: mode == m ? sky.top : kInkSoft,
+                ),
                 child: Text(label),
               ),
             ],

@@ -1,4 +1,4 @@
-package com.justpray.app
+package com.samurun.timetopray
 
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine

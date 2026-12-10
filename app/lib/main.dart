@@ -24,12 +24,17 @@ class JustPrayApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CupertinoApp(
-      title: 'Just Pray',
+      title: 'Time to Pray',
       debugShowCheckedModeBanner: false,
       // iOS look and behaviour on Android too, so both platforms match
       theme: const CupertinoThemeData(
         primaryColor: CupertinoDynamicColor.withBrightness(color: Color(0xFF0A8895), darkColor: Color(0xFF40CCD9)),
-        textTheme: CupertinoTextThemeData(textStyle: TextStyle(fontFamily: kFont, fontSize: 17)),
+        textTheme: CupertinoTextThemeData(
+          textStyle: TextStyle(fontFamily: kFont, fontSize: 17),
+          // buttons take these instead, which are the system font unless set
+          actionTextStyle: TextStyle(fontFamily: kFont, fontSize: 17),
+          actionSmallTextStyle: TextStyle(fontFamily: kFont, fontSize: 15),
+        ),
       ),
       // English first: devices in any other language fall back to it, not to Thai
       supportedLocales: const [Locale('en'), Locale('th')],

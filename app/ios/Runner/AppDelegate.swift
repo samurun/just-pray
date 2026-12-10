@@ -25,7 +25,7 @@ import WidgetKit
 /// Hands the location and settings to the Home Screen widget through the App Group,
 /// under the same keys the Swift app used, so a widget already on the Home Screen keeps working.
 enum WidgetSync {
-  static let groupID = "group.com.justpray.app"
+  static let groupID = "group.com.samurun.timetopray"
 
   static func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
     guard call.method == "save", let a = call.arguments as? [String: Any],
@@ -33,14 +33,16 @@ enum WidgetSync {
           let method = a["method"] as? String, let madhab = a["madhab"] as? String,
           let d = UserDefaults(suiteName: groupID)
     else { return result(FlutterMethodNotImplemented) }
+    let adjust = a["adjust"] as? [Int] ?? []
     let changed = d.double(forKey: "lat") != lat || d.double(forKey: "lng") != lng
       || d.string(forKey: "method") != method || d.string(forKey: "madhab") != madhab
-      || d.object(forKey: "lat") == nil
+      || d.object(forKey: "lat") == nil || (d.array(forKey: "adjust") as? [Int] ?? []) != adjust
     if changed {
       d.set(lat, forKey: "lat")
       d.set(lng, forKey: "lng")
       d.set(method, forKey: "method")
       d.set(madhab, forKey: "madhab")
+      d.set(adjust, forKey: "adjust")
       WidgetCenter.shared.reloadAllTimelines()
     }
     result(nil)

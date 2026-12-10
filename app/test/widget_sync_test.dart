@@ -21,6 +21,23 @@ void main() {
     expect(a.containsKey('days'), isFalse);
   });
 
+  test('adjusted times reach both widgets', () {
+    const adjust = [2, 0, 0, 0, -3, 0];
+    Map<String, Object> args(TargetPlatform p, List<int> adjust) => WidgetSync.arguments(
+      lat: lat,
+      lng: lng,
+      method: CalcMethod.mwl,
+      madhab: AsrMadhab.shafii,
+      platform: p,
+      adjust: adjust,
+      now: DateTime(2026, 12, 8),
+    );
+    expect(args(TargetPlatform.iOS, adjust)['adjust'], adjust);
+    final plain = (args(TargetPlatform.android, const [0, 0, 0, 0, 0, 0])['days']! as List<List<int>>).first;
+    final moved = (args(TargetPlatform.android, adjust)['days']! as List<List<int>>).first;
+    expect([for (var i = 0; i < 6; i++) (moved[i] - plain[i]) ~/ 60000], adjust);
+  });
+
   test('Android gets the days of times, matching the app\'s own calculation', () {
     final now = DateTime(2026, 12, 8, 15, 30);
     final a = WidgetSync.arguments(

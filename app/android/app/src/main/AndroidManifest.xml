@@ -3,11 +3,12 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <!-- Prayer alerts: shown on the minute (exact alarms) and set up again after a restart. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
-    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <!-- Not USE_EXACT_ALARM: Play allows that only for alarm-clock and calendar apps. On Android 14+
+         the person grants this one in "Alarms & reminders"; without it alerts still come, a little late. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <application
-        android:label="Just Pray"
+        android:label="Time to Pray"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
