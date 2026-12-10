@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Home-screen widget, in the app's colours (app/lib/look.dart) -->
+    <color name="widget_paper">#10171F</color>
+    <color name="widget_box">#2A3746</color>
+    <color name="widget_ink">#F2F5F8</color>
+    <color name="widget_soft">#AFBDCC</color>
+    <color name="widget_accent">#34D293</color>
+</resources>

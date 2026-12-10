@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:just_pray/app_state.dart';
 import 'package:just_pray/l10n.dart';
+import 'package:just_pray/look.dart';
 import 'package:just_pray/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -18,7 +19,7 @@ Future<void> _run(WidgetTester tester) async {
 void main() {
   setUpAll(() => initializeDateFormatting());
 
-  testWidgets('dial shows times and Qibla; settings sheet changes the method', (tester) async {
+  testWidgets('home shows times and Qibla; settings sheet changes the method', (tester) async {
     tester.view.physicalSize = const Size(1206, 2622);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -30,8 +31,8 @@ void main() {
     await tester.pumpWidget(JustPrayApp(state: state));
     await tester.pump();
 
-    expect(find.text('Dhuhr'), findsOneWidget);
-    expect(find.text('Isha'), findsOneWidget);
+    expect(find.text('Dhuhr'), findsWidgets); // twice while it is next
+    expect(find.text('Isha'), findsWidgets);
 
     await tester.tap(find.text('Qibla'));
     await tester.pump(const Duration(seconds: 1));
@@ -110,7 +111,7 @@ void main() {
     await _run(tester);
     expect(find.byType(CupertinoSearchTextField), findsNothing); // the sheet closed
     expect(find.text('Yala'), findsOneWidget);
-    expect(find.text('Dhuhr'), findsOneWidget);
+    expect(find.text('Dhuhr'), findsWidgets); // twice while it is next
     expect(state.qiblaCoordinate, state.coordinate);
   });
 
@@ -181,5 +182,18 @@ void main() {
     await tester.pump();
     expect(find.text('Qibla'), findsOneWidget);
     expect(find.text('กิบลัต'), findsNothing);
+  });
+
+  testWidgets('follows the phone between light and dark mode', (tester) async {
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    SharedPreferences.setMockInitialValues({'lat': 13.7563, 'lng': 100.5018});
+    final state = await AppState.load();
+    tester.platformDispatcher.localesTestValue = const [Locale('en')];
+    await tester.pumpWidget(JustPrayApp(state: state));
+    for (final (mode, look) in [(Brightness.light, Look.light), (Brightness.dark, Look.dark)]) {
+      tester.platformDispatcher.platformBrightnessTestValue = mode;
+      await tester.pump();
+      expect(find.byWidgetPredicate((w) => w is ColoredBox && w.color == look.paper), findsWidgets, reason: '$mode');
+    }
   });
 }
