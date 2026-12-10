@@ -66,8 +66,14 @@ flutter:
 
   assets:
     - assets/fonts/OFL.txt
+    - assets/fonts/AmiriQuran-OFL.txt
+    # exactly as published: its terms allow no changes
+    - assets/quran/quran-uthmani.txt
 
   fonts:
+    - family: AmiriQuran
+      fonts:
+        - asset: assets/fonts/AmiriQuran-Regular.ttf
     - family: LINESeedSansTH
       fonts:
         - asset: assets/fonts/LINESeedSansTH_A_Th.ttf

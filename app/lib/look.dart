@@ -68,3 +68,6 @@ const kTabular = [FontFeature.tabularFigures()];
 
 /// LINE Seed Sans TH, bundled so iOS and Android set the same letters (SIL OFL 1.1, see assets/fonts/OFL.txt).
 const kFont = 'LINESeedSansTH';
+
+/// Amiri Quran, for the Quran and surah names in Arabic (SIL OFL 1.1, see assets/fonts/AmiriQuran-OFL.txt).
+const kQuranFont = 'AmiriQuran';

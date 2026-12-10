@@ -19,6 +19,16 @@ import WidgetKit
     guard let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "WidgetSync") else { return }
     let channel = FlutterMethodChannel(name: "justpray/widget", binaryMessenger: registrar.messenger())
     channel.setMethodCallHandler(WidgetSync.handle)
+    // see device.dart
+    let device = FlutterMethodChannel(name: "justpray/device", binaryMessenger: registrar.messenger())
+    device.setMethodCallHandler { call, result in
+      switch call.method {
+      case "keepAwake": UIApplication.shared.isIdleTimerDisabled = call.arguments as? Bool ?? false
+      case "open": if let s = call.arguments as? String, let url = URL(string: s) { UIApplication.shared.open(url) }
+      default: return result(FlutterMethodNotImplemented)
+      }
+      result(nil)
+    }
   }
 }
 

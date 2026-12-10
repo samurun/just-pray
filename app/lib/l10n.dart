@@ -77,6 +77,23 @@ class S {
   String get waitingCompass => _('กำลังอ่านเข็มทิศ…', 'Reading the compass…');
   String get qiblaCompass => _('เข็มทิศกิบลัต', 'Qibla compass');
 
+  // Quran
+  String get quran => _('อัลกุรอาน', 'Quran');
+  String get continueReading => _('อ่านต่อ', 'Continue');
+  String juzPage(int juz, int page) => _('ญุซอ์ $juz · หน้า $page', 'Juz $juz · Page $page');
+  String page(int page) => _('หน้า $page', 'Page $page');
+  String verses(int n) => _('$n อายะฮ์', '$n verses');
+  String get searchSurah => _('ค้นหาชื่อหรือเลขซูเราะฮ์', 'Search by name or number');
+  String get noSurah => _('ไม่พบซูเราะฮ์นี้', 'No surah found');
+  String get bookmark => _('คั่นหน้า', 'Bookmark');
+  String get bookmarked => _('คั่นไว้แล้ว', 'Bookmarked');
+  String get reading => _('การอ่าน', 'Reading');
+  String get textSizeGlyph => _('ก', 'A');
+  String get textSize => _('ขนาดตัวอักษร', 'Text Size');
+  String get largeText => _('ตัวใหญ่ เลื่อนอ่าน', 'Larger Text, Scrolling');
+  String get keepAwake => _('ไม่ดับจอขณะอ่าน', 'Keep Screen On');
+  String get quranSource => _('ตัวบทจาก Tanzil Project · tanzil.net', 'Text from the Tanzil Project · tanzil.net');
+
   // settings
   String get notifications => _('การแจ้งเตือน', 'Notifications');
   String get prayerAlerts => _('แจ้งเตือนเมื่อถึงเวลา', 'Prayer Alerts');
