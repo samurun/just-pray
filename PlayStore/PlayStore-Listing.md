@@ -49,16 +49,19 @@ PRAYER TIMES
 • Hijri date
 • 6 calculation methods: Muslim World League, JAKIM (Singapore/Malaysia), Egyptian, Karachi, Umm al-Qura, ISNA
 • Shafi'i or Hanafi Asr
+• In Thailand, times for your province, found automatically or chosen by you
+• Adjust any time to match your local mosque
 
 QIBLA COMPASS
 • Points to the Kaaba with bearing and distance
-• Tells you which way to turn, with a gentle vibration when you're aligned
+• Tells you which way to turn, and the screen turns green when you're aligned
 
 HOME SCREEN WIDGET
 • See the next prayer and countdown without opening the app
 
 PRAYER ALERTS
 • A notification at each prayer time, on or off per prayer
+• Optional early reminder 5, 10 or 15 minutes before
 • Works with the app closed and without internet
 
 PRIVACY
@@ -95,16 +98,19 @@ Time to Pray: ละหมาดและกิบลัต
 • แสดงวันที่ฮิจเราะห์
 • เลือกวิธีคำนวณได้ 6 แบบ: Muslim World League, JAKIM (สิงคโปร์/มาเลเซีย), Egyptian, Karachi, Umm al-Qura และ ISNA
 • เลือกเวลาอัศริแบบชาฟิอีหรือฮะนะฟีได้
+• ในไทยแสดงเวลาตามจังหวัดที่คุณอยู่ หรือเลือกจังหวัดเองได้
+• ปรับแต่ละเวลาให้ตรงกับมัสยิดใกล้บ้านได้
 
 ทิศกิบลัต
 • เข็มทิศชี้ไปยังกะอ์บะฮ์ บอกองศาและระยะทาง
-• บอกว่าต้องหมุนไปทางซ้ายหรือขวา และเครื่องจะสั่นเบาๆ เมื่อหันตรงทิศ
+• บอกว่าต้องหมุนไปทางซ้ายหรือขวา และจอเปลี่ยนเป็นสีเขียวเมื่อหันตรงทิศ
 
 วิดเจ็ตหน้าจอโฮม
 • ดูละหมาดถัดไปและนับถอยหลังได้โดยไม่ต้องเปิดแอป
 
 การแจ้งเตือน
 • แจ้งเตือนเมื่อถึงเวลาละหมาด เลือกเปิดหรือปิดได้ทีละเวลา
+• เตือนล่วงหน้า 5, 10 หรือ 15 นาทีได้
 • ทำงานได้แม้ปิดแอปและไม่มีอินเทอร์เน็ต
 
 ความเป็นส่วนตัว
@@ -123,8 +129,8 @@ Time to Pray: ละหมาดและกิบลัต
 | ช่อง | ไฟล์ | หมายเหตุ |
 |---|---|---|
 | App icon (512 × 512) | `icon-512.png` | ใช้ได้ทั้งสองภาษา |
-| Feature graphic (1024 × 500) | `feature-en.png` / `feature-th.png` | ใส่ตามภาษาของหน้า listing |
-| Phone screenshots (1080 × 1920) | `en/1-times.png`, `en/2-qibla.png`, `en/3-alerts.png` และชุดเดียวกันใน `th/` | ภาพจาก Android จริง พร้อมคำบรรยายด้านบน |
+| Feature graphic (1024 × 500) | `feature-en.jpg` / `feature-th.jpg` | ใส่ตามภาษาของหน้า listing |
+| Phone screenshots (1080 × 1920) | `en/1-times.jpg`, `en/2-qibla.jpg`, `en/3-settings.jpg`, `en/4-dark.jpg` และชุดเดียวกันใน `th/` | ภาพหน้าจอจากโค้ดของแอป พร้อมคำบรรยายด้านบน |
 
 ### Store settings
 
@@ -187,13 +193,19 @@ Time to Pray: ละหมาดและกิบลัต
 6. ระหว่างนี้ ถ้ามีเวอร์ชันใหม่ อัปโหลดเข้า closed track ได้เลย การนับ 14 วันไม่เริ่มใหม่
 7. ครบ 14 วันแล้ว: Dashboard › Apply for production แล้วตอบคำถามเรื่องการทดสอบ
 
-**Release notes (0.2.0):**
+**Release notes (0.2.2):**
 ```
 <en-US>
-First Play Store release: prayer times, Qibla compass, home screen widget and prayer alerts. Works offline, no ads.
+• A new look: the next prayer time in big numbers, light and dark
+• A simpler Qibla page that turns green when you face the Kaaba
+• A redesigned home screen widget and a new icon
+• Adjust times to match your mosque, choose your province, and get a reminder before each prayer
 </en-US>
 <th>
-เวอร์ชันแรกบน Play Store: เวลาละหมาด เข็มทิศกิบลัต วิดเจ็ต และแจ้งเตือนเวลาละหมาด ใช้ได้แม้ไม่มีเน็ต ไม่มีโฆษณา
+• หน้าตาใหม่ ตัวเลขเวลาใหญ่อ่านง่าย มีทั้งโหมดสว่างและมืด
+• หน้ากิบลัตดูง่ายขึ้น จอเป็นสีเขียวเมื่อหันตรงทิศ
+• วิดเจ็ตและไอคอนแบบใหม่
+• ปรับเวลาให้ตรงมัสยิด เลือกจังหวัดเอง และเตือนล่วงหน้าก่อนถึงเวลา
 </th>
 ```
 

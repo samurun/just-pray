@@ -1,7 +1,7 @@
 import AppKit
 import CoreGraphics
 
-// Just Pray app icon, Apple-style: light / dark / tinted (iOS 18)
+// Time to Pray app icon, Apple-style: light / dark / tinted (iOS 18)
 // usage: swift tools/make-icon.swift JustPray/Assets.xcassets/AppIcon.appiconset
 
 let S: CGFloat = 1024
@@ -43,16 +43,16 @@ func render(_ v: Variant, to url: URL) {
     // 1. background
     switch v {
     case .light:
-        ctx.drawLinearGradient(gradient([rgb(0x2CB7B4), rgb(0x0F7C95), rgb(0x1A2D6E)], [0, 0.45, 1]),
+        ctx.drawLinearGradient(gradient([rgb(0x22A877), rgb(0x007A50), rgb(0x004238)], [0, 0.45, 1]),
                                start: CGPoint(x: S * 0.3, y: 0), end: CGPoint(x: S * 0.7, y: S),
                                options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
         // soft glow behind the moon for depth
-        ctx.drawRadialGradient(gradient([rgb(0xFFFFFF, 0.20), rgb(0xFFFFFF, 0)]),
+        ctx.drawRadialGradient(gradient([rgb(0xFFFFFF, 0.10), rgb(0xFFFFFF, 0)]),
                                startCenter: CGPoint(x: C.x, y: C.y - 20), startRadius: 0,
                                endCenter: CGPoint(x: C.x, y: C.y - 20), endRadius: 430, options: [])
     case .dark:
         ctx.clear(full)
-        ctx.drawRadialGradient(gradient([rgb(0x40CCD9, 0.16), rgb(0x40CCD9, 0)]),
+        ctx.drawRadialGradient(gradient([rgb(0x34D293, 0.12), rgb(0x34D293, 0)]),
                                startCenter: C, startRadius: 0, endCenter: C, endRadius: 440, options: [])
     case .tinted:
         ctx.clear(full)
@@ -62,7 +62,7 @@ func render(_ v: Variant, to url: URL) {
     let tickColor: (Bool) -> CGColor = { major in
         switch v {
         case .light: rgb(0xFFFFFF, major ? 0.45 : 0.22)
-        case .dark: rgb(0x40CCD9, major ? 0.55 : 0.28)
+        case .dark: rgb(0x34D293, major ? 0.55 : 0.28)
         case .tinted: rgb(0xFFFFFF, major ? 0.55 : 0.28)
         }
     }
@@ -85,7 +85,7 @@ func render(_ v: Variant, to url: URL) {
     tri.addLine(to: CGPoint(x: C.x - 24, y: C.y - outer + 36))
     tri.closeSubpath()
     ctx.addPath(tri)
-    ctx.setFillColor(v == .tinted ? rgb(0xFFFFFF) : rgb(0xFFD57A))
+    ctx.setFillColor(v == .dark ? rgb(0x34D293) : rgb(0xFFFFFF))
     ctx.fillPath()
 
     // 3. crescent: outer circle minus offset inner circle (clip so the cut-out never draws)
@@ -98,8 +98,8 @@ func render(_ v: Variant, to url: URL) {
     let cut = CGPath(ellipseIn: CGRect(x: ic.x - iR, y: ic.y - iR, width: iR * 2, height: iR * 2), transform: nil)
 
     let (moonTop, moonBottom): (CGColor, CGColor) = switch v {
-    case .light: (rgb(0xFFFFFF), rgb(0xFFE6AE))
-    case .dark: (rgb(0xFFECC2), rgb(0xF2B54A))
+    case .light: (rgb(0xFFFFFF), rgb(0xE3F6EE))
+    case .dark: (rgb(0x34D293), rgb(0x28B57D))
     case .tinted: (rgb(0xFFFFFF), rgb(0xC8C8C8))
     }
 
@@ -108,7 +108,7 @@ func render(_ v: Variant, to url: URL) {
         if shadow && v != .tinted {
             ctx.saveGState()
             ctx.setShadow(offset: CGSize(width: 0, height: 22), blur: 46,
-                          color: v == .light ? rgb(0x061A3A, 0.38) : rgb(0x000000, 0.55))
+                          color: v == .light ? rgb(0x001E14, 0.38) : rgb(0x000000, 0.55))
             ctx.addPath(shape); ctx.setFillColor(moonBottom); ctx.fillPath()
             ctx.restoreGState()
         }

@@ -9,6 +9,22 @@ private var shortNames: [String] {
      String(localized: "อัศริ"), String(localized: "มัฆริบ"), String(localized: "อิชาอ์")]
 }
 
+/// สีชุดเดียวกับในแอป (app/lib/look.dart) เปลี่ยนตามโหมดสว่าง/มืดของเครื่อง
+private enum Look {
+    static let paper = color(0xFFFFFF, 0x10171F)
+    static let accent = color(0x007A50, 0x34D293)
+    static let ink = color(0x17211D, 0xF2F5F8)
+    static let inkSoft = color(0x465A72, 0xAFBDCC)
+
+    private static func color(_ light: UInt32, _ dark: UInt32) -> Color {
+        Color(uiColor: UIColor { trait in
+            let hex = trait.userInterfaceStyle == .dark ? dark : light
+            return UIColor(red: CGFloat(hex >> 16 & 0xFF) / 255, green: CGFloat(hex >> 8 & 0xFF) / 255,
+                           blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+        })
+    }
+}
+
 struct PrayerEntry: TimelineEntry {
     let date: Date
     /// เวลาทั้ง 6 ของวันที่ละหมาดถัดไปอยู่ (nil = ยังไม่มีตำแหน่ง)
@@ -74,7 +90,7 @@ struct JustPrayWidgetView: View {
             }
         } else {
             VStack(spacing: 6) {
-                Image(systemName: "location.slash").font(.title2).foregroundStyle(.secondary)
+                Image(systemName: "location.slash").font(.title2).foregroundStyle(Look.inkSoft)
                 Text("เปิดแอปเพื่อหาตำแหน่ง").font(.caption).multilineTextAlignment(.center)
             }
         }
@@ -84,16 +100,18 @@ struct JustPrayWidgetView: View {
         let i = entry.nextIndex
         return VStack(alignment: .leading, spacing: 2) {
             Label(shortNames[i], systemImage: icons[i])
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.tint)
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(Look.inkSoft)
             Spacer(minLength: 0)
             Text(day[i], style: .time)
-                .font(.system(size: 38, weight: .semibold))
+                .font(.system(size: 38, weight: .black))
+                .foregroundStyle(Look.accent)
+                .widgetAccentable()
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
             Text(day[i], style: .relative)
                 .font(.footnote.weight(.medium))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Look.inkSoft)
                 .lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -111,8 +129,8 @@ struct JustPrayWidgetView: View {
                         Spacer()
                         Text(day[i], style: .time).monospacedDigit()
                     }
-                    .font(.footnote.weight(i == entry.nextIndex ? .semibold : .regular))
-                    .foregroundStyle(i == entry.nextIndex ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+                    .font(.footnote.weight(i == entry.nextIndex ? .bold : .regular))
+                    .foregroundStyle(i == entry.nextIndex ? Look.accent : Look.ink)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -126,8 +144,8 @@ struct JustPrayWidget: Widget {
         // kind คงไว้เป็นค่าเดิม เพื่อไม่ให้วิดเจ็ตที่วางไว้บนหน้าโฮมหายตอนอัปเดต
         StaticConfiguration(kind: "PrayerWidget", provider: Provider()) { entry in
             JustPrayWidgetView(entry: entry)
-                .containerBackground(.fill.tertiary, for: .widget)
-                .tint(Color("AccentColor"))
+                .foregroundStyle(Look.ink)
+                .containerBackground(Look.paper, for: .widget)
         }
         .configurationDisplayName("ละหมาดถัดไป")
         .description("แสดงเวลาละหมาดถัดไปพร้อมนับถอยหลัง")

@@ -5,7 +5,7 @@ import 'package:intl/date_symbol_data_local.dart';
 
 import 'app_state.dart';
 import 'home.dart';
-import 'sky.dart';
+import 'look.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,7 +28,7 @@ class JustPrayApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       // iOS look and behaviour on Android too, so both platforms match
       theme: const CupertinoThemeData(
-        primaryColor: CupertinoDynamicColor.withBrightness(color: Color(0xFF0A8895), darkColor: Color(0xFF40CCD9)),
+        primaryColor: CupertinoDynamicColor.withBrightness(color: Color(0xFF007A50), darkColor: Color(0xFF34D293)),
         textTheme: CupertinoTextThemeData(
           textStyle: TextStyle(fontFamily: kFont, fontSize: 17),
           // buttons take these instead, which are the system font unless set

@@ -1,36 +1,35 @@
-// Settings slide up over the sky as a sheet.
+// Settings slide up as a sheet.
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'app_state.dart';
 import 'l10n.dart';
+import 'look.dart';
 import 'prayer_calc.dart';
 import 'provinces.dart';
-import 'sky.dart';
 
-Future<void> showSettingsSheet(BuildContext context, AppState state, Sky sky) {
+Future<void> showSettingsSheet(BuildContext context, AppState state) {
   return showCupertinoModalPopup<void>(
     context: context,
     barrierColor: const Color(0x66000000),
-    builder: (_) => _SettingsSheet(state: state, sky: sky),
+    builder: (_) => _SettingsSheet(state: state),
   );
 }
 
 /// Only the province list, for when there's no location yet; closes once one is picked.
-Future<void> showProvinceSheet(BuildContext context, AppState state, Sky sky) {
+Future<void> showProvinceSheet(BuildContext context, AppState state) {
   return showCupertinoModalPopup<void>(
     context: context,
     barrierColor: const Color(0x66000000),
-    builder: (_) => _SettingsSheet(state: state, sky: sky, first: _Page.place),
+    builder: (_) => _SettingsSheet(state: state, first: _Page.place),
   );
 }
 
 enum _Page { main, alerts, place, adjust, method, asr }
 
 class _SettingsSheet extends StatefulWidget {
-  const _SettingsSheet({required this.state, required this.sky, this.first = _Page.main});
+  const _SettingsSheet({required this.state, this.first = _Page.main});
   final AppState state;
-  final Sky sky;
 
   /// The page it opens on, and goes back to.
   final _Page first;
@@ -44,7 +43,6 @@ class _SettingsSheetState extends State<_SettingsSheet> {
   final _search = TextEditingController();
 
   AppState get state => widget.state;
-  Sky get sky => widget.sky;
 
   void _go(_Page p) {
     FocusManager.instance.primaryFocus?.unfocus();
@@ -78,9 +76,14 @@ class _SettingsSheetState extends State<_SettingsSheet> {
           child: ClipRRect(
             borderRadius: const BorderRadius.vertical(top: Radius.circular(32)),
             child: ColoredBox(
-              color: Color.lerp(sky.top, const Color(0xFF000000), 0.35)!,
+              color: context.look.paper,
               child: DefaultTextStyle(
-                style: const TextStyle(fontFamily: kFont, color: kInk, fontSize: 16, decoration: TextDecoration.none),
+                style: TextStyle(
+                  fontFamily: kFont,
+                  color: context.look.ink,
+                  fontSize: 16,
+                  decoration: TextDecoration.none,
+                ),
                 child: ListenableBuilder(
                   listenable: state,
                   builder: (context, _) => Column(
@@ -89,7 +92,7 @@ class _SettingsSheetState extends State<_SettingsSheet> {
                       Container(
                         width: 40,
                         height: 5,
-                        decoration: BoxDecoration(color: kInkFaint, borderRadius: BorderRadius.circular(3)),
+                        decoration: BoxDecoration(color: context.look.inkFaint, borderRadius: BorderRadius.circular(3)),
                       ),
                       _header(context, s),
                       Expanded(
@@ -152,7 +155,7 @@ class _SettingsSheetState extends State<_SettingsSheet> {
           CupertinoButton(
             padding: EdgeInsets.zero,
             onPressed: () => _go(widget.first),
-            child: Icon(CupertinoIcons.chevron_back, color: sky.glow, semanticLabel: s.back),
+            child: Icon(CupertinoIcons.chevron_back, color: context.look.accent, semanticLabel: s.back),
           ),
         Expanded(
           child: Semantics(
@@ -169,7 +172,7 @@ class _SettingsSheetState extends State<_SettingsSheet> {
           onPressed: () => Navigator.of(context).pop(),
           child: Text(
             s.done,
-            style: TextStyle(color: sky.glow, fontWeight: FontWeight.w700),
+            style: TextStyle(color: context.look.accent, fontWeight: FontWeight.w700),
           ),
         ),
       ],
@@ -196,7 +199,7 @@ class _SettingsSheetState extends State<_SettingsSheet> {
           padding: const EdgeInsets.symmetric(vertical: 6),
           child: Row(
             children: [
-              Icon(CupertinoIcons.checkmark_seal, size: 18, color: sky.glow),
+              Icon(CupertinoIcons.checkmark_seal, size: 18, color: context.look.accent),
               const SizedBox(width: 12),
               Expanded(child: Text(line, style: const TextStyle(fontSize: 15))),
             ],
@@ -210,7 +213,7 @@ class _SettingsSheetState extends State<_SettingsSheet> {
     label: label,
     detail: value,
     onTap: () => _go(page),
-    trailing: const Icon(CupertinoIcons.chevron_forward, size: 16, color: kInkSoft),
+    trailing: Icon(CupertinoIcons.chevron_forward, size: 16, color: context.look.inkSoft),
   );
 
   List<Widget> _alerts(BuildContext context, S s) => [
@@ -223,11 +226,7 @@ class _SettingsSheetState extends State<_SettingsSheet> {
     ),
     if (state.notify) ...[
       for (final i in AppState.alertPrayers)
-        _Row(
-          label: s.prayerShort[i],
-          dot: kPrayerColors[i],
-          trailing: _switch(state.notifyFor(i), (on) => state.setNotifyFor(i, on)),
-        ),
+        _Row(label: s.prayerShort[i], trailing: _switch(state.notifyFor(i), (on) => state.setNotifyFor(i, on))),
       _Heading(s.earlyReminder),
       Row(
         children: [
@@ -262,10 +261,10 @@ class _SettingsSheetState extends State<_SettingsSheet> {
         controller: _search,
         placeholder: s.searchProvince,
         onChanged: (_) => setState(() {}),
-        style: const TextStyle(fontFamily: kFont, color: kInk, fontSize: 16),
-        placeholderStyle: const TextStyle(fontFamily: kFont, color: kInkSoft, fontSize: 16),
-        itemColor: kInkSoft,
-        backgroundColor: const Color(0x14FFFFFF),
+        style: TextStyle(fontFamily: kFont, color: context.look.ink, fontSize: 16),
+        placeholderStyle: TextStyle(fontFamily: kFont, color: context.look.inkSoft, fontSize: 16),
+        itemColor: context.look.inkSoft,
+        backgroundColor: context.look.boxSoft,
         borderRadius: BorderRadius.circular(16),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 13),
         prefixInsets: const EdgeInsetsDirectional.fromSTEB(14, 8, 2, 8),
@@ -287,7 +286,6 @@ class _SettingsSheetState extends State<_SettingsSheet> {
         _Row(
           label: s.prayerShort[i],
           detail: times == null ? null : s.time(times.list[i], use24h: use24h),
-          dot: kPrayerColors[i],
           trailing: _stepper(s, i),
         ),
       if (state.adjustments.any((m) => m != 0))
@@ -298,7 +296,7 @@ class _SettingsSheetState extends State<_SettingsSheet> {
           },
           child: Text(
             s.resetAdjust,
-            style: TextStyle(color: sky.glow, fontWeight: FontWeight.w700),
+            style: TextStyle(color: context.look.accent, fontWeight: FontWeight.w700),
           ),
         ),
     ];
@@ -318,7 +316,7 @@ class _SettingsSheetState extends State<_SettingsSheet> {
                 state.setAdjust(prayer, state.adjustFor(prayer) + step);
               }
             : null,
-        child: Icon(icon, size: 28, color: enabled ? sky.glow : kInkFaint, semanticLabel: label),
+        child: Icon(icon, size: 28, color: enabled ? context.look.accent : context.look.inkFaint, semanticLabel: label),
       );
     }
 
@@ -335,7 +333,7 @@ class _SettingsSheetState extends State<_SettingsSheet> {
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: m == 0 ? FontWeight.w400 : FontWeight.w700,
-                color: m == 0 ? kInkSoft : kInk,
+                color: m == 0 ? context.look.inkSoft : context.look.ink,
               ),
             ),
           ),
@@ -364,7 +362,7 @@ class _SettingsSheetState extends State<_SettingsSheet> {
       HapticFeedback.selectionClick();
       onTap();
     },
-    trailing: selected ? Icon(CupertinoIcons.checkmark_alt, color: sky.glow, size: 22) : null,
+    trailing: selected ? Icon(CupertinoIcons.checkmark_alt, color: context.look.accent, size: 22) : null,
   );
 
   /// One of a row of equal choices.
@@ -381,14 +379,18 @@ class _SettingsSheetState extends State<_SettingsSheet> {
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected ? kInk : const Color(0x14FFFFFF),
+          color: selected ? context.look.accent : context.look.boxSoft,
           borderRadius: BorderRadius.circular(16),
         ),
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: Text(
             label,
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: selected ? sky.top : kInkSoft),
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              color: selected ? context.look.onAccent : context.look.inkSoft,
+            ),
           ),
         ),
       ),
@@ -418,8 +420,8 @@ class _SettingsSheetState extends State<_SettingsSheet> {
 
   Widget _switch(bool value, ValueChanged<bool> onChanged) => CupertinoSwitch(
     value: value,
-    activeTrackColor: kAligned,
-    inactiveTrackColor: const Color(0x33FFFFFF),
+    activeTrackColor: context.look.accent,
+    inactiveTrackColor: context.look.inkFaint,
     onChanged: onChanged,
   );
 }
@@ -433,7 +435,7 @@ class _Heading extends StatelessWidget {
     padding: const EdgeInsets.only(top: 22, bottom: 8),
     child: Text(
       text,
-      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: kInkSoft),
+      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: context.look.inkSoft),
     ),
   );
 }
@@ -445,12 +447,12 @@ class _Note extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 8),
-    child: Text(text, style: const TextStyle(fontSize: 12, height: 1.4, color: kInkSoft)),
+    child: Text(text, style: TextStyle(fontSize: 12, height: 1.4, color: context.look.inkSoft)),
   );
 }
 
 class _Row extends StatelessWidget {
-  const _Row({required this.label, this.detail, this.trailing, this.onTap, this.selected = false, this.dot});
+  const _Row({required this.label, this.detail, this.trailing, this.onTap, this.selected = false});
   final String label;
 
   /// A second, quieter line under the label.
@@ -458,7 +460,6 @@ class _Row extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onTap;
   final bool selected;
-  final Color? dot;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -473,25 +474,17 @@ class _Row extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         constraints: const BoxConstraints(minHeight: 52),
         decoration: BoxDecoration(
-          color: selected ? const Color(0x24FFFFFF) : const Color(0x0FFFFFFF),
+          color: selected ? context.look.box : context.look.boxSoft,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
           children: [
-            if (dot != null) ...[
-              Container(
-                width: 8,
-                height: 8,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: dot),
-              ),
-              const SizedBox(width: 12),
-            ],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(label, style: TextStyle(fontSize: 16, fontWeight: selected ? FontWeight.w700 : FontWeight.w400)),
-                  if (detail != null) Text(detail!, style: const TextStyle(fontSize: 13, color: kInkSoft)),
+                  if (detail != null) Text(detail!, style: TextStyle(fontSize: 13, color: context.look.inkSoft)),
                 ],
               ),
             ),

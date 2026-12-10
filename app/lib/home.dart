@@ -1,21 +1,19 @@
-// The whole app on one screen: the sky, the dial, and the day's times underneath.
+// The whole app on one screen: the next time or the Qibla arrow, huge, over the rest.
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:hijri/hijri_calendar.dart';
 
 import 'app_state.dart';
-import 'dial.dart';
+import 'hero.dart';
 import 'l10n.dart';
+import 'look.dart';
 import 'prayer_calc.dart';
 import 'settings_sheet.dart';
-import 'sky.dart';
 
 enum Mode { times, qibla }
-
-/// Height of the area under the toggle: enough for the Qibla readout with its calibration hint.
-const double kBottomHeight = 190;
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.state});
@@ -75,29 +73,26 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         final st = widget.state;
         final q = st.qiblaCoordinate;
         final times = st.timesOn(_now);
-        final sky = Sky.of(times == null ? Period.night : Sky.periodAt(_now, times));
         final delta = ((st.heading - _heading) % 360 + 540) % 360 - 180;
         _heading += delta;
 
         return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: SystemUiOverlayStyle.light,
-          child: AnimatedContainer(
-            duration: const Duration(seconds: 2),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [sky.top, sky.bottom],
+          value: MediaQuery.platformBrightnessOf(context) == Brightness.dark
+              ? SystemUiOverlayStyle.light
+              : SystemUiOverlayStyle.dark,
+          child: ColoredBox(
+            color: context.look.paper,
+            child: DefaultTextStyle(
+              style: TextStyle(
+                fontFamily: kFont,
+                color: context.look.ink,
+                fontSize: 15,
+                decoration: TextDecoration.none,
               ),
-            ),
-            child: SafeArea(
-              child: DefaultTextStyle(
-                style: const TextStyle(fontFamily: kFont, color: kInk, fontSize: 15, decoration: TextDecoration.none),
-                child: times == null || q == null
-                    ? _finding(context)
-                    // the Qibla from where the phone really is; times from the province
-                    : _body(context, sky, times, q.lat, q.lng),
-              ),
+              child: times == null || q == null
+                  ? SafeArea(child: _finding(context))
+                  // the Qibla from where the phone really is; times from the province
+                  : _body(context, times, q.lat, q.lng),
             ),
           ),
         );
@@ -117,7 +112,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             Icon(
               problem == null ? CupertinoIcons.location_circle : CupertinoIcons.location_slash,
               size: 56,
-              color: kInkSoft,
+              color: context.look.inkSoft,
             ),
             const SizedBox(height: 14),
             Text(
@@ -132,27 +127,27 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 LocationProblem.servicesOff => s.locationOff,
               },
               textAlign: TextAlign.center,
-              style: const TextStyle(color: kInkSoft, height: 1.4),
+              style: TextStyle(color: context.look.inkSoft, height: 1.4),
             ),
             if (problem != null) ...[
               const SizedBox(height: 20),
               CupertinoButton(
-                color: kInk,
+                color: context.look.accent,
                 borderRadius: BorderRadius.circular(22),
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 onPressed: widget.state.openFix,
                 child: Text(
                   s.openSettings,
-                  style: const TextStyle(fontFamily: kFont, color: Color(0xFF151C42), fontWeight: FontWeight.w700),
+                  style: TextStyle(fontFamily: kFont, color: context.look.onAccent, fontWeight: FontWeight.w700),
                 ),
               ),
             ],
             const SizedBox(height: 12),
             CupertinoButton(
-              onPressed: () => showProvinceSheet(context, widget.state, Sky.of(Period.night)),
+              onPressed: () => showProvinceSheet(context, widget.state),
               child: Text(
                 s.chooseProvince,
-                style: const TextStyle(fontFamily: kFont, color: kInk, fontWeight: FontWeight.w700),
+                style: TextStyle(fontFamily: kFont, color: context.look.accent, fontWeight: FontWeight.w700),
               ),
             ),
           ],
@@ -161,15 +156,35 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  Widget _body(BuildContext context, Sky sky, PrayerTimes times, double lat, double lng) {
+  /// The next prayer, and how far through the wait for it we are (0 to 1).
+  ({int prayer, DateTime at, double progress}) _next(PrayerTimes today) {
+    const order = [0, 2, 3, 4, 5];
+    final list = today.list;
+    final i = order.where((i) => list[i].isAfter(_now)).firstOrNull;
+    final at = i != null ? list[i] : widget.state.timesOn(_now.add(const Duration(days: 1)))!.fajr;
+    final since =
+        order.reversed.map((i) => list[i]).where((t) => !t.isAfter(_now)).firstOrNull ??
+        widget.state.timesOn(_now.subtract(const Duration(days: 1)))!.list[5];
+    return (prayer: i ?? 0, at: at, progress: _now.difference(since).inSeconds / at.difference(since).inSeconds);
+  }
+
+  Widget _body(BuildContext context, PrayerTimes times, double lat, double lng) {
     final s = S.of(context);
     final st = widget.state;
+    final use24h = MediaQuery.alwaysUse24HourFormatOf(context);
+    final still = MediaQuery.disableAnimationsOf(context);
     final qibla = PrayerCalc.qiblaBearing(lat, lng);
     final diff = (qibla - st.heading + 540) % 360 - 180;
     // without a heading (no compass, or none read yet) there is nothing to align
     final aligned = st.hasHeading && diff.abs() < 3;
     if (_mode == Mode.qibla && aligned && !_wasAligned) HapticFeedback.mediumImpact();
     _wasAligned = aligned;
+
+    final onTimes = _mode == Mode.times;
+    final next = _next(times);
+    final clock = s.timeParts(next.at, use24h: use24h);
+    final countdown = s.countdown(next.at.difference(_now));
+    final turn = diff.abs().toInt();
 
     final header = _Header(
       date: s.shortDate(_now),
@@ -178,99 +193,228 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         return s.hijri(h.hDay, h.hMonth, h.hYear);
       }(),
       place: st.province?.name(thai: s.th),
-      onSettings: () => showSettingsSheet(context, st, sky),
+      onSettings: () => showSettingsSheet(context, st),
     );
 
-    final dial = _Dial(
-      mode: _mode,
-      times: times,
-      now: _now,
-      heading: _heading,
-      qibla: qibla,
-      aligned: aligned,
-      accent: sky.glow,
-      // heading and turn hint sit below the compass
-      center: _mode == Mode.times
-          ? _TimesCenter(times: times, now: _now, sky: sky, state: st)
-          : const SizedBox.shrink(key: ValueKey('qe')),
-    );
-
-    final toggle = _ModeToggle(mode: _mode, sky: sky, onChanged: _setMode);
-
-    // The area under the toggle is the same height in both modes and its content sits at the
-    // bottom, so switching modes never moves the dial or the toggle.
-    final bottom = AnimatedSwitcher(
-      duration: const Duration(milliseconds: 300),
-      layoutBuilder: (current, previous) => Stack(alignment: Alignment.bottomCenter, children: [...previous, ?current]),
-      child: _mode == Mode.times
-          ? _TimesStrip(key: const ValueKey('t'), times: times, now: _now, sky: sky)
-          : _QiblaStrip(
-              key: const ValueKey('q'),
-              heading: _QiblaCenter(
-                heading: st.hasHeading ? st.heading : null,
-                diff: diff,
-                aligned: aligned,
-                hint: st.hasHeading ? null : (st.hasCompass ? s.waitingCompass : s.noCompass(qibla.round())),
-              ),
-              qibla: qibla,
-              distance: PrayerCalc.distanceToKaaba(lat, lng).round(),
-              calibrate: st.needsCalibration,
+    final title = onTimes
+        ? Semantics(
+            label: '${s.next} ${s.prayerShort[next.prayer]}',
+            value: '${s.time(next.at, use24h: use24h)}, $countdown',
+            excludeSemantics: true,
+            child: _Title(
+              s.prayerShort[next.prayer],
+              color: context.look.inkSoft,
+              detail: clock.period == null ? countdown : '${clock.period}, $countdown',
             ),
+          )
+        : Semantics(
+            label: s.qiblaCompass,
+            child: _Title(
+              !st.hasHeading
+                  ? (st.hasCompass ? s.waitingCompass : s.noCompass(qibla.round()))
+                  : aligned
+                  ? s.facingQibla
+                  : (diff > 0 ? s.turnRight(turn) : s.turnLeft(turn)),
+            ),
+          );
+
+    final hero = AnimatedSwitcher(
+      duration: still ? Duration.zero : const Duration(milliseconds: 300),
+      layoutBuilder: (current, previous) => Stack(fit: StackFit.expand, children: [...previous, ?current]),
+      child: ExcludeSemantics(
+        key: ValueKey(_mode),
+        child: onTimes
+            ? BigTime(clock: clock.clock, progress: next.progress)
+            : TweenAnimationBuilder<double>(
+                tween: Tween(begin: _heading, end: _heading),
+                duration: still ? Duration.zero : const Duration(milliseconds: 350),
+                curve: Curves.easeOutCubic,
+                builder: (context, heading, _) => CustomPaint(
+                  // grey until it really points at the Qibla
+                  painter: QiblaArrow(
+                    angle: qibla - heading,
+                    color: st.hasHeading ? context.look.accent : context.look.box,
+                  ),
+                ),
+              ),
+      ),
+    );
+
+    // Facing the Qibla turns the whole bottom to the accent, to see without reading.
+    final lit = !onTimes && aligned;
+    final ink = lit ? context.look.onAccent : context.look.inkSoft;
+    // the same height in both modes, so switching never moves the buttons
+    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15);
+    final details = MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaler: scaler),
+      child: SizedBox(
+        height: 104 * math.max(1, scaler.scale(10) / 10),
+        child: onTimes
+            ? _TimesStrip(times: times, next: times.list[next.prayer] == next.at ? next.prayer : null)
+            : _QiblaStrip(
+                qibla: qibla,
+                distance: PrayerCalc.distanceToKaaba(lat, lng).round(),
+                calibrate: st.needsCalibration,
+                ink: lit ? context.look.onAccent : context.look.ink,
+                soft: ink,
+              ),
+      ),
+    );
+    final toggle = _ModeToggle(mode: _mode, lit: lit, onChanged: _setMode);
+    Widget panel(Widget child) => AnimatedContainer(
+      duration: still ? Duration.zero : const Duration(milliseconds: 350),
+      color: lit ? context.look.accent : context.look.paper,
+      child: child,
     );
 
     return LayoutBuilder(
       builder: (context, box) {
-        final wide = box.maxWidth > box.maxHeight && box.maxWidth >= 600;
-        if (wide) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-            child: Row(
-              children: [
-                Expanded(child: Center(child: dial)),
-                const SizedBox(width: 32),
-                SizedBox(
-                  width: 380,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      header,
-                      const SizedBox(height: 28),
-                      toggle,
-                      const SizedBox(height: 20),
-                      SizedBox(height: kBottomHeight, child: bottom),
-                    ],
+        final pad = MediaQuery.paddingOf(context);
+        final gap = box.maxHeight < 700 ? 8.0 : 16.0;
+        if (box.maxWidth > box.maxHeight && box.maxWidth >= 600) {
+          return Row(
+            children: [
+              Expanded(
+                child: SafeArea(
+                  right: false,
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      children: [
+                        header,
+                        const SizedBox(height: 12),
+                        Expanded(child: hero),
+                      ],
+                    ),
                   ),
                 ),
-              ],
-            ),
+              ),
+              SizedBox(
+                width: 380 + pad.right,
+                height: double.infinity,
+                child: panel(
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(12, pad.top, 12 + pad.right, pad.bottom),
+                    child: Center(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 12),
+                              child: DefaultTextStyle.merge(
+                                style: lit ? TextStyle(color: context.look.onAccent) : null,
+                                child: title,
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            details,
+                            const SizedBox(height: 16),
+                            toggle,
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           );
         }
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
-          child: Column(
-            children: [
-              header,
-              // dial and toggle as one group, centred in the space between header and times
-              Expanded(
-                child: Center(
+        return Column(
+          children: [
+            Expanded(
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
                   child: Column(
-                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Flexible(child: dial),
-                      const SizedBox(height: 24),
-                      toggle,
+                      header,
+                      const SizedBox(height: 14),
+                      title,
+                      const SizedBox(height: 12),
+                      Expanded(child: hero),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: 18),
-              SizedBox(height: kBottomHeight, child: bottom),
-            ],
-          ),
+            ),
+            panel(
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  12 + pad.left,
+                  box.maxHeight < 700 ? 16 : 28,
+                  12 + pad.right,
+                  pad.bottom + 12 < 24 ? 24 : pad.bottom + 12,
+                ),
+                child: Center(
+                  heightFactor: 1,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 560),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        details,
+                        SizedBox(height: gap),
+                        toggle,
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         );
       },
     );
   }
+}
+
+/// What the big thing below is: the next prayer and how long until it, or which way to turn.
+class _Title extends StatelessWidget {
+  const _Title(this.text, {this.detail, this.color});
+  final String text;
+  final String? detail;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 50,
+    child: Row(
+      children: [
+        Expanded(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize: detail == null ? 30 : 34,
+                fontWeight: FontWeight.w900,
+                color: color,
+                fontFeatures: kTabular,
+              ),
+            ),
+          ),
+        ),
+        if (detail != null) ...[
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 2,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerRight,
+              child: Text(
+                detail!,
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: color, fontFeatures: kTabular),
+              ),
+            ),
+          ),
+        ],
+      ],
+    ),
+  );
 }
 
 class _Header extends StatelessWidget {
@@ -283,6 +427,7 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Expanded(
         child: Column(
@@ -290,28 +435,32 @@ class _Header extends StatelessWidget {
           children: [
             Text(date, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
             const SizedBox(height: 2),
-            Text(hijri, style: const TextStyle(fontSize: 13, color: kInkSoft)),
-            if (place != null) ...[
-              const SizedBox(height: 4),
-              Semantics(
-                label: S.of(context).timesFor(place!),
-                excludeSemantics: true,
-                child: Row(
-                  children: [
-                    const Icon(CupertinoIcons.location_solid, size: 12, color: kInkSoft),
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: Text(
-                        place!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 13, color: kInkSoft),
-                      ),
-                    ),
-                  ],
+            Row(
+              children: [
+                Flexible(
+                  child: Text(
+                    hijri,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 13, color: context.look.inkSoft),
+                  ),
                 ),
-              ),
-            ],
+                if (place != null) ...[
+                  const SizedBox(width: 10),
+                  Icon(CupertinoIcons.location_solid, size: 12, color: context.look.inkSoft),
+                  const SizedBox(width: 3),
+                  Flexible(
+                    child: Text(
+                      place!,
+                      semanticsLabel: S.of(context).timesFor(place!),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 13, color: context.look.inkSoft),
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ],
         ),
       ),
@@ -319,12 +468,13 @@ class _Header extends StatelessWidget {
         button: true,
         label: S.of(context).settings,
         child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
           onTap: onSettings,
           child: Container(
             width: 44,
             height: 44,
-            decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x1FFFFFFF)),
-            child: const Icon(CupertinoIcons.slider_horizontal_3, size: 20, color: kInk),
+            alignment: Alignment.centerRight,
+            child: Icon(CupertinoIcons.slider_horizontal_3, size: 22, color: context.look.ink),
           ),
         ),
       ),
@@ -332,217 +482,20 @@ class _Header extends StatelessWidget {
   );
 }
 
-class _Dial extends StatelessWidget {
-  const _Dial({
-    required this.mode,
-    required this.times,
-    required this.now,
-    required this.heading,
-    required this.qibla,
-    required this.aligned,
-    required this.accent,
-    required this.center,
-  });
-
-  final Mode mode;
-  final Color accent;
-  final PrayerTimes times;
-  final DateTime now;
-  final double heading, qibla;
-  final bool aligned;
-  final Widget center;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = S.of(context);
-    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2);
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 400, maxHeight: 400),
-      child: AspectRatio(
-        aspectRatio: 1,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Positioned.fill(
-              child: AnimatedSwitcher(
-                duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 500),
-                switchInCurve: Curves.easeOutCubic,
-                switchOutCurve: Curves.easeInCubic,
-                // fill the dial's square, so the painters get its full size
-                layoutBuilder: (current, previous) => Stack(fit: StackFit.expand, children: [...previous, ?current]),
-                transitionBuilder: (child, a) => FadeTransition(
-                  opacity: a,
-                  child: RotationTransition(
-                    turns: Tween(begin: mode == Mode.qibla ? -0.08 : 0.08, end: 0.0).animate(a),
-                    child: ScaleTransition(scale: Tween(begin: 0.92, end: 1.0).animate(a), child: child),
-                  ),
-                ),
-                child: mode == Mode.times
-                    ? CustomPaint(
-                        key: const ValueKey('time'),
-                        painter: TimeDialPainter(times: times, now: now, labels: s.prayerShort, scaler: scaler),
-                      )
-                    : TweenAnimationBuilder<double>(
-                        key: const ValueKey('qibla'),
-                        tween: Tween(begin: heading, end: heading),
-                        duration: reduceMotion ? Duration.zero : const Duration(milliseconds: 350),
-                        curve: Curves.easeOutCubic,
-                        builder: (context, h, _) => CustomPaint(
-                          painter: QiblaDialPainter(
-                            heading: h,
-                            qibla: qibla,
-                            aligned: aligned,
-                            accent: accent,
-                            scaler: scaler,
-                          ),
-                        ),
-                      ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(70),
-              child: AnimatedSwitcher(duration: const Duration(milliseconds: 300), child: center),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _TimesCenter extends StatelessWidget {
-  const _TimesCenter({required this.times, required this.now, required this.sky, required this.state});
-  final PrayerTimes times;
-  final DateTime now;
-  final Sky sky;
-  final AppState state;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = S.of(context);
-    final use24h = MediaQuery.alwaysUse24HourFormatOf(context);
-    final list = times.list;
-    final nextIdx = const [0, 2, 3, 4, 5].where((i) => list[i].isAfter(now)).firstOrNull;
-    final next = nextIdx != null ? list[nextIdx] : state.timesOn(now.add(const Duration(days: 1)))!.fajr;
-    final name = s.prayerShort[nextIdx ?? 0];
-    final countdown = s.countdown(next.difference(now));
-    return Semantics(
-      key: const ValueKey('tc'),
-      label: '${s.next} $name',
-      value: '${s.time(next, use24h: use24h)}, $countdown',
-      excludeSemantics: true,
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              '${s.next} · $name',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: kPrayerColors[nextIdx ?? 0]),
-            ),
-            Builder(
-              builder: (context) {
-                final t = s.timeParts(next, use24h: use24h);
-                return Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(text: t.clock),
-                      // AM/PM small beside the digits, so the time stays clear of the dial
-                      if (t.period != null)
-                        TextSpan(
-                          text: ' ${t.period}',
-                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w400, color: kInkSoft),
-                        ),
-                    ],
-                  ),
-                  style: const TextStyle(
-                    fontSize: 60,
-                    fontWeight: FontWeight.w100,
-                    height: 1.1,
-                    fontFeatures: kTabular,
-                  ),
-                );
-              },
-            ),
-            Text(
-              countdown,
-              style: const TextStyle(fontSize: 15, color: kInkSoft, fontFeatures: kTabular),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _QiblaCenter extends StatelessWidget {
-  const _QiblaCenter({required this.heading, required this.diff, required this.aligned, this.hint});
-
-  /// Null when there is no compass reading; [hint] then says why, instead of a turn instruction.
-  final double? heading;
-  final double diff;
-  final bool aligned;
-  final String? hint;
-
-  static String _direction(double h) => const ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][((h + 22.5) ~/ 45) % 8];
-
-  @override
-  Widget build(BuildContext context) {
-    final s = S.of(context);
-    final turn = diff.abs().toInt();
-    final instruction = hint ?? (aligned ? s.facingQibla : (diff > 0 ? s.turnRight(turn) : s.turnLeft(turn)));
-    final h = heading;
-    return Semantics(
-      key: const ValueKey('qc'),
-      label: s.qiblaCompass,
-      value: instruction,
-      excludeSemantics: true,
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              h == null ? '–' : '${h.round() % 360}° ${_direction(h)}',
-              style: const TextStyle(fontSize: 44, fontWeight: FontWeight.w100, fontFeatures: kTabular),
-            ),
-            const SizedBox(height: 2),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  hint != null
-                      ? CupertinoIcons.compass
-                      : aligned
-                      ? CupertinoIcons.checkmark_circle_fill
-                      : (diff > 0 ? CupertinoIcons.arrow_clockwise : CupertinoIcons.arrow_counterclockwise),
-                  size: 17,
-                  color: aligned ? kAligned : kInkSoft,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  instruction,
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: aligned ? kAligned : kInkSoft),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _ModeToggle extends StatelessWidget {
-  const _ModeToggle({required this.mode, required this.sky, required this.onChanged});
+  const _ModeToggle({required this.mode, required this.lit, required this.onChanged});
   final Mode mode;
-  final Sky sky;
+
+  /// On the accent instead of white: facing the Qibla.
+  final bool lit;
   final ValueChanged<Mode> onChanged;
 
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
+    Color ink(Mode m) => mode == m
+        ? (lit ? context.look.accent : context.look.onAccent)
+        : (lit ? context.look.onAccent : context.look.inkSoft);
     Widget item(Mode m, IconData icon, String label) => Expanded(
       child: Semantics(
         button: true,
@@ -555,16 +508,11 @@ class _ModeToggle extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 16, color: mode == m ? sky.top : kInkSoft),
+              Icon(icon, size: 16, color: ink(m)),
               const SizedBox(width: 6),
               AnimatedDefaultTextStyle(
                 duration: const Duration(milliseconds: 250),
-                style: TextStyle(
-                  fontFamily: kFont,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  color: mode == m ? sky.top : kInkSoft,
-                ),
+                style: TextStyle(fontFamily: kFont, fontSize: 15, fontWeight: FontWeight.w700, color: ink(m)),
                 child: Text(label),
               ),
             ],
@@ -572,11 +520,15 @@ class _ModeToggle extends StatelessWidget {
         ),
       ),
     );
-    return Container(
-      width: 260,
-      height: 46,
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 350),
+      width: 288,
+      height: 52,
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: const Color(0x1FFFFFFF), borderRadius: BorderRadius.circular(23)),
+      decoration: BoxDecoration(
+        color: lit ? context.look.accentDeep : context.look.box,
+        borderRadius: BorderRadius.circular(26),
+      ),
       child: Stack(
         children: [
           AnimatedAlign(
@@ -587,7 +539,10 @@ class _ModeToggle extends StatelessWidget {
               widthFactor: 0.5,
               heightFactor: 1,
               child: DecoratedBox(
-                decoration: BoxDecoration(color: kInk, borderRadius: BorderRadius.circular(19)),
+                decoration: BoxDecoration(
+                  color: lit ? context.look.onAccent : context.look.accent,
+                  borderRadius: BorderRadius.circular(22),
+                ),
               ),
             ),
           ),
@@ -606,26 +561,26 @@ class _ModeToggle extends StatelessWidget {
 }
 
 class _TimesStrip extends StatelessWidget {
-  const _TimesStrip({super.key, required this.times, required this.now, required this.sky});
+  const _TimesStrip({required this.times, required this.next});
   final PrayerTimes times;
-  final DateTime now;
-  final Sky sky;
+
+  /// The next prayer's place in the list; null when it is tomorrow's.
+  final int? next;
 
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
     final use24h = MediaQuery.alwaysUse24HourFormatOf(context);
     final list = times.list;
-    final nextIdx = const [0, 2, 3, 4, 5].where((i) => list[i].isAfter(now)).firstOrNull;
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (var i = 0; i < 6; i++)
           Expanded(
             child: Builder(
               builder: (context) {
-                final isNext = i == nextIdx;
-                final passed = !list[i].isAfter(now);
-                final color = isNext ? kInk : (passed ? kInkFaint : kInkSoft);
+                final isNext = i == next;
+                final color = isNext ? context.look.ink : context.look.inkSoft;
                 return Semantics(
                   label: s.prayerNames[i],
                   value: s.time(list[i], use24h: use24h),
@@ -635,26 +590,22 @@ class _TimesStrip extends StatelessWidget {
                     margin: const EdgeInsets.symmetric(horizontal: 2),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     decoration: BoxDecoration(
-                      color: isNext ? const Color(0x24FFFFFF) : null,
+                      color: isNext ? context.look.box : null,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Container(
-                          width: 6,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: i == 1 ? kInkFaint : kPrayerColors[i].withValues(alpha: passed && !isNext ? 0.4 : 1),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            s.prayerShort[i],
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: color,
+                              fontWeight: isNext ? FontWeight.w700 : FontWeight.w400,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          s.prayerShort[i],
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 12, color: color),
                         ),
                         const SizedBox(height: 2),
                         Builder(
@@ -669,15 +620,14 @@ class _TimesStrip extends StatelessWidget {
                                     t.clock,
                                     style: TextStyle(
                                       fontSize: 16,
-                                      fontWeight: isNext ? FontWeight.w700 : FontWeight.w400,
+                                      fontWeight: FontWeight.w700,
                                       color: color,
                                       fontFeatures: kTabular,
                                     ),
                                   ),
                                 ),
                                 // AM/PM on its own small line, so six times fit across a phone
-                                if (t.period != null)
-                                  Text(t.period!, style: TextStyle(fontSize: 10, color: color, letterSpacing: 0.5)),
+                                if (t.period != null) Text(t.period!, style: TextStyle(fontSize: 11, color: color)),
                               ],
                             );
                           },
@@ -696,61 +646,60 @@ class _TimesStrip extends StatelessWidget {
 
 class _QiblaStrip extends StatelessWidget {
   const _QiblaStrip({
-    super.key,
-    required this.heading,
     required this.qibla,
     required this.distance,
     required this.calibrate,
+    required this.ink,
+    required this.soft,
   });
-  final Widget heading;
   final double qibla;
   final int distance;
   final bool calibrate;
+  final Color ink, soft;
 
   @override
   Widget build(BuildContext context) {
     final s = S.of(context);
-    Widget stat(String title, String value) => Expanded(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(title, style: const TextStyle(fontSize: 12, color: kInkSoft)),
-          const SizedBox(height: 2),
-          Text(
-            value,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, fontFeatures: kTabular),
-          ),
-        ],
-      ),
-    );
-    // fills the fixed bottom area; when the calibrate note needs room (or text is large)
-    // the heading scales down instead of the strip overflowing
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.end,
+    Widget stat(String title, String value, CrossAxisAlignment side) => Column(
+      crossAxisAlignment: side,
       children: [
-        Flexible(child: heading),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            stat(s.qibla, '${qibla.round()}°'),
-            Container(width: 0.5, height: 34, color: kLine),
-            stat(s.distance, s.km(distance)),
-          ],
+        Text(title, style: TextStyle(fontSize: 15, color: soft)),
+        Text(
+          value,
+          style: TextStyle(fontSize: 26, height: 1.3, fontWeight: FontWeight.w900, color: ink),
         ),
-        if (calibrate) ...[
-          const SizedBox(height: 12),
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Column(
+        children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Icon(CupertinoIcons.exclamationmark_triangle_fill, size: 13, color: kWarn),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(s.calibrate, style: const TextStyle(fontSize: 12, color: kWarn)),
-              ),
+              stat(s.qibla, '${qibla.round()}°', CrossAxisAlignment.start),
+              stat(s.distance, s.km(distance), CrossAxisAlignment.end),
             ],
           ),
+          if (calibrate)
+            Expanded(
+              child: Row(
+                children: [
+                  Icon(CupertinoIcons.exclamationmark_triangle_fill, size: 14, color: ink),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      s.calibrate,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 13, height: 1.2, color: ink),
+                    ),
+                  ),
+                ],
+              ),
+            ),
         ],
-      ],
+      ),
     );
   }
 }

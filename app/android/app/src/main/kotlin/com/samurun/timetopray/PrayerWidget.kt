@@ -42,6 +42,7 @@ class PrayerWidget : AppWidgetProvider() {
         /** Sunrise isn't a prayer, so it's never "next", as in the iOS widget. */
         private val prayers = listOf(0, 2, 3, 4, 5)
         private val names = listOf(R.string.fajr, R.string.sunrise, R.string.dhuhr, R.string.asr, R.string.maghrib, R.string.isha)
+        private val row = listOf(R.id.row0, 0, R.id.row2, R.id.row3, R.id.row4, R.id.row5)
         private val rowName = listOf(R.id.name0, 0, R.id.name2, R.id.name3, R.id.name4, R.id.name5)
         private val rowTime = listOf(R.id.time0, 0, R.id.time2, R.id.time3, R.id.time4, R.id.time5)
 
@@ -65,8 +66,6 @@ class PrayerWidget : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.root, openApp(context))
             // Text from the layout file is filled in by the launcher in its own language, which
             // can differ from the app's (per-app language), so every label is set from here.
-            views.setTextViewText(R.id.next_label, context.getString(R.string.next))
-            views.setTextViewText(R.id.in_label, context.getString(R.string.in_time))
             views.setTextViewText(R.id.empty, context.getString(R.string.open_app))
 
             val now = System.currentTimeMillis()
@@ -82,19 +81,23 @@ class PrayerWidget : AppWidgetProvider() {
             val fmt = timeFormat(context)
             views.setViewVisibility(R.id.content, View.VISIBLE)
             views.setViewVisibility(R.id.empty, View.GONE)
-            views.setTextViewText(R.id.next_name, context.getString(names[i]))
-            views.setTextViewText(R.id.next_time, fmt.format(Date(day[i])))
+            val soft = R.color.widget_soft
+            WidgetText.set(context, views, R.id.next_name, context.getString(names[i]), 20f, WidgetText.HEAVY, soft)
+            WidgetText.set(context, views, R.id.next_time, fmt.format(Date(day[i])), 46f, WidgetText.HEAVY, R.color.widget_accent)
+            WidgetText.set(context, views, R.id.in_label, context.getString(R.string.in_time), 14f, WidgetText.REGULAR, soft)
             // Counts down on its own; the alarm in scheduleNext moves on to the next prayer.
             views.setChronometer(R.id.countdown, SystemClock.elapsedRealtime() + (day[i] - now), null, true)
             views.setChronometerCountDown(R.id.countdown, true)
             views.setContentDescription(R.id.root, context.getString(R.string.next_prayer_is, context.getString(names[i])))
             if (wide) {
                 for (p in prayers) {
-                    views.setTextViewText(rowName[p], context.getString(names[p]))
-                    views.setTextViewText(rowTime[p], fmt.format(Date(day[p])))
-                    val color = context.getColor(if (p == i) R.color.widget_accent else R.color.widget_ink)
-                    views.setTextColor(rowName[p], color)
-                    views.setTextColor(rowTime[p], color)
+                    val font = if (p == i) WidgetText.BOLD else WidgetText.REGULAR
+                    val color = if (p == i) R.color.widget_ink else soft
+                    WidgetText.set(context, views, rowName[p], context.getString(names[p]), 15f, font, color)
+                    // no AM or PM: the prayer's name says which, and there isn't room for both
+                    val clock = fmt.format(Date(day[p])).filter { it.isDigit() || it == ':' }
+                    WidgetText.set(context, views, rowTime[p], clock, 15f, WidgetText.BOLD, color)
+                    views.setInt(row[p], "setBackgroundResource", if (p == i) R.drawable.widget_row else 0)
                 }
             }
             manager.updateAppWidget(id, views)
