@@ -236,3 +236,16 @@ html.motion .hero { will-change: transform, opacity; }
 ::view-transition-new(root) { animation-name: vt-in; }
 @keyframes vt-out { to { opacity: 0; filter: blur(6px); } }
 @keyframes vt-in { from { opacity: 0; filter: blur(6px); } }
+
+/* asking before counting visits */
+.consent {
+  position: fixed; z-index: 20; inset: auto 16px calc(16px + env(safe-area-inset-bottom)); margin: 0 auto; max-width: 640px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px;
+  padding: 16px 20px; border-radius: var(--radius); background: var(--bg);
+  border: 1px solid var(--line); box-shadow: 0 8px 32px rgba(0, 0, 0, .16);
+}
+.consent p { flex: 1 1 300px; margin: 0; font-size: 15px; }
+.consent div { display: flex; gap: 8px; margin-left: auto; }
+.consent button { min-height: 44px; padding-inline: 18px; }
+[hidden] { display: none !important; }
+[id^="website"] { scroll-margin-top: 72px; }
