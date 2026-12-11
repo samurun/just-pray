@@ -1,4 +1,4 @@
-// The whole app on one screen: the next time or the Qibla arrow, huge, over the rest.
+// The whole app on one screen: the next time or the Qibla arrow, huge, over the rest; or the Quran.
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -11,9 +11,10 @@ import 'hero.dart';
 import 'l10n.dart';
 import 'look.dart';
 import 'prayer_calc.dart';
+import 'quran_home.dart';
 import 'settings_sheet.dart';
 
-enum Mode { times, qibla }
+enum Mode { times, qibla, quran }
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.state});
@@ -28,6 +29,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   DateTime _now = DateTime.now();
   Mode _mode = Mode.times;
   bool _wasAligned = false;
+
+  // one of each, so the buttons slide between modes and the Quran isn't rebuilt with the compass
+  final _toggleKey = GlobalKey();
+  late final _quran = QuranHome(state: widget.state);
 
   // heading without the 359° → 0° jump, so the compass always turns the short way
   double _heading = 0;
@@ -89,8 +94,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 fontSize: 15,
                 decoration: TextDecoration.none,
               ),
-              child: times == null || q == null
-                  ? SafeArea(child: _finding(context))
+              child: _mode == Mode.quran
+                  ? _withToggle(_quran, over: true)
+                  : times == null || q == null
+                  ? _withToggle(SafeArea(bottom: false, child: _finding(context)))
                   // the Qibla from where the phone really is; times from the province
                   : _body(context, times, q.lat, q.lng),
             ),
@@ -100,11 +107,45 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
+  Widget _toggle({bool lit = false}) => _ModeToggle(key: _toggleKey, mode: _mode, lit: lit, onChanged: _setMode);
+
+  /// [child] with only the buttons under it, or [over] its foot.
+  Widget _withToggle(Widget child, {bool over = false}) {
+    final bottom = MediaQuery.paddingOf(context).bottom + 12;
+    final paper = context.look.paper;
+    final foot = Container(
+      width: double.infinity,
+      padding: EdgeInsets.fromLTRB(12, over ? 36 : 12, 12, math.max(24, bottom)),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [paper.withValues(alpha: 0), paper],
+          stops: const [0, 0.4],
+        ),
+      ),
+      child: Center(heightFactor: 1, child: _toggle()),
+    );
+    return over
+        ? Stack(
+            children: [
+              Positioned.fill(child: child),
+              Positioned(left: 0, right: 0, bottom: 0, child: foot),
+            ],
+          )
+        : Column(
+            children: [
+              Expanded(child: child),
+              foot,
+            ],
+          );
+  }
+
   Widget _finding(BuildContext context) {
     final s = S.of(context);
     final problem = widget.state.locationProblem;
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: 32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -260,7 +301,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ),
       ),
     );
-    final toggle = _ModeToggle(mode: _mode, lit: lit, onChanged: _setMode);
+    final toggle = _toggle(lit: lit);
     Widget panel(Widget child) => AnimatedContainer(
       duration: still ? Duration.zero : const Duration(milliseconds: 350),
       color: lit ? context.look.accent : context.look.paper,
@@ -483,7 +524,7 @@ class _Header extends StatelessWidget {
 }
 
 class _ModeToggle extends StatelessWidget {
-  const _ModeToggle({required this.mode, required this.lit, required this.onChanged});
+  const _ModeToggle({super.key, required this.mode, required this.lit, required this.onChanged});
   final Mode mode;
 
   /// On the accent instead of white: facing the Qibla.
@@ -505,24 +546,31 @@ class _ModeToggle extends StatelessWidget {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => onChanged(m),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, size: 16, color: ink(m)),
-              const SizedBox(width: 6),
-              AnimatedDefaultTextStyle(
-                duration: const Duration(milliseconds: 250),
-                style: TextStyle(fontFamily: kFont, fontSize: 15, fontWeight: FontWeight.w700, color: ink(m)),
-                child: Text(label),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Row(
+                  children: [
+                    Icon(icon, size: 16, color: ink(m)),
+                    const SizedBox(width: 6),
+                    AnimatedDefaultTextStyle(
+                      duration: const Duration(milliseconds: 250),
+                      style: TextStyle(fontFamily: kFont, fontSize: 15, fontWeight: FontWeight.w700, color: ink(m)),
+                      child: Text(label),
+                    ),
+                  ],
+                ),
               ),
-            ],
+            ),
           ),
         ),
       ),
     );
     return AnimatedContainer(
       duration: const Duration(milliseconds: 350),
-      width: 288,
+      width: 352,
       height: 52,
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
@@ -534,9 +582,9 @@ class _ModeToggle extends StatelessWidget {
           AnimatedAlign(
             duration: const Duration(milliseconds: 300),
             curve: Curves.easeOutCubic,
-            alignment: mode == Mode.times ? Alignment.centerLeft : Alignment.centerRight,
+            alignment: Alignment(mode.index - 1.0, 0),
             child: FractionallySizedBox(
-              widthFactor: 0.5,
+              widthFactor: 1 / 3,
               heightFactor: 1,
               child: DecoratedBox(
                 decoration: BoxDecoration(
@@ -551,6 +599,7 @@ class _ModeToggle extends StatelessWidget {
               children: [
                 item(Mode.times, CupertinoIcons.clock, s.times),
                 item(Mode.qibla, CupertinoIcons.location_north_fill, s.qibla),
+                item(Mode.quran, CupertinoIcons.book, s.quran),
               ],
             ),
           ),

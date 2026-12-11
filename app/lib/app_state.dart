@@ -51,6 +51,11 @@ class AppState extends ChangeNotifier {
     'adjust_3',
     'adjust_4',
     'adjust_5',
+    'quran_page',
+    'quran_marks',
+    'quran_large',
+    'quran_size',
+    'quran_awake',
   };
 
   static Future<AppState> load() async {
@@ -117,6 +122,44 @@ class AppState extends ChangeNotifier {
     }
     _syncWidget();
     _scheduleAlerts();
+    notifyListeners();
+  }
+
+  /// The Quran page last read; null before the first.
+  int? get quranPage => _prefs.getInt('quran_page');
+  set quranPage(int? page) {
+    page == null ? _prefs.remove('quran_page') : _prefs.setInt('quran_page', page);
+    notifyListeners();
+  }
+
+  /// Bookmarked Quran pages, in order.
+  List<int> get quranMarks =>
+      [for (final p in _prefs.getStringList('quran_marks') ?? const <String>[]) ?int.tryParse(p)]..sort();
+  void toggleQuranMark(int page) {
+    final marks = quranMarks;
+    if (!marks.remove(page)) marks.add(page);
+    _prefs.setStringList('quran_marks', [for (final p in marks) '$p']);
+    notifyListeners();
+  }
+
+  /// Quran pages in a chosen text size, scrolling, rather than sized to fit the screen.
+  bool get quranLarge => _prefs.getBool('quran_large') ?? false;
+  set quranLarge(bool on) {
+    _prefs.setBool('quran_large', on);
+    notifyListeners();
+  }
+
+  static const minQuranSize = 22.0, maxQuranSize = 46.0;
+  double get quranSize => (_prefs.getDouble('quran_size') ?? 32).clamp(minQuranSize, maxQuranSize);
+  set quranSize(double size) {
+    _prefs.setDouble('quran_size', size);
+    notifyListeners();
+  }
+
+  /// Whether the screen stays on while reading the Quran.
+  bool get quranAwake => _prefs.getBool('quran_awake') ?? true;
+  set quranAwake(bool on) {
+    _prefs.setBool('quran_awake', on);
     notifyListeners();
   }
 

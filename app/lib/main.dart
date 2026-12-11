@@ -6,12 +6,16 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'app_state.dart';
 import 'home.dart';
 import 'look.dart';
+import 'quran.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting();
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(['LINE Seed Sans TH'], await rootBundle.loadString('assets/fonts/OFL.txt'));
+    yield LicenseEntryWithLineBreaks(['Amiri Quran'], await rootBundle.loadString('assets/fonts/AmiriQuran-OFL.txt'));
+    final quran = await rootBundle.loadString(Quran.asset);
+    yield LicenseEntryWithLineBreaks(['Tanzil Quran Text'], quran.substring(quran.indexOf('#')));
   });
   final state = await AppState.load();
   runApp(JustPrayApp(state: state));
